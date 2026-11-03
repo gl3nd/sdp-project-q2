@@ -354,6 +354,12 @@ class OrderRecord:
     notes: str | None = None
     lines: tuple[dict, ...] = ()
 
+    @property
+    def is_open(self) -> bool:
+        return (self.status or "").casefold() in {
+            "confirmed", "in production", "open", "pending", "processing",
+        } and (self.shipment_status or "").casefold() != "delivered"
+
     @classmethod
     def from_dict(cls, payload: dict) -> "OrderRecord":
         return cls(

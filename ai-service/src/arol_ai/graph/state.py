@@ -152,6 +152,9 @@ class GraphState:
     agent_trace: list[AgentName] = field(default_factory=lambda: ["supervisor"])
     intents: list[str] = field(default_factory=list)
     routing_reason: str = ""
+    operations: list[dict] | None = None
+    routing_unavailable: bool = False
+    resource_errors: dict[str, str] = field(default_factory=dict)
     evidence: list[Evidence] = field(default_factory=list)
     tool_calls: list[ToolCallRecord] = field(default_factory=list)
     diagnostic_steps: list[DiagnosticStep] = field(default_factory=list)
@@ -228,6 +231,19 @@ class GraphState:
     @property
     def operator_context(self) -> str:
         return self.user_message
+
+    @property
+    def alarm_query(self) -> str:
+        if self.operations is not None:
+            for operation in self.operations:
+                code = operation.get("alarm_code")
+                if code:
+                    from arol_ai.alarm_codes import extract_alarm_code
+
+                    if extract_alarm_code(self.operator_context) == code:
+                        return self.operator_context
+                    return code
+        return self.operator_context
 
     def to_response(self) -> dict:
         confidence = self.answer_confidence()

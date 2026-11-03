@@ -36,6 +36,13 @@ class Settings:
     doc_mcp_url: str | None = None
     mcp_shared_secret: str | None = None
     azure_openai_api_version: str = "2024-10-21"
+    routing_mode: str = "legacy"
+    routing_provider: str = "ollama"
+    routing_model: str = "qwen3.5:4b-q4_K_M"
+    routing_url: str | None = None
+    routing_timeout_seconds: float = 1.5
+    routing_threshold: float = 0.8
+    session_database_url: str | None = None
 
 
 @lru_cache(maxsize=1)
@@ -75,6 +82,13 @@ def get_settings() -> Settings:
             "AZURE_OPENAI_API_VERSION",
             "2024-10-21",
         ),
+        routing_mode=os.environ.get("ROUTING_MODE", "legacy"),
+        routing_provider=os.environ.get("ROUTING_PROVIDER", "ollama"),
+        routing_model=os.environ.get("ROUTING_MODEL", "qwen3.5:4b-q4_K_M"),
+        routing_url=_normalized_url(os.environ.get("ROUTING_URL")),
+        routing_timeout_seconds=float(os.environ.get("ROUTING_TIMEOUT_SECONDS", "1.5")),
+        routing_threshold=float(os.environ.get("ROUTING_THRESHOLD", "0.8")),
+        session_database_url=_blank_to_none(os.environ.get("SESSION_DATABASE_URL")),
     )
 
 

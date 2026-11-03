@@ -1,7 +1,8 @@
 import json
+import logging
 from collections.abc import Iterator
-from dataclasses import replace
 from pathlib import Path
+from time import perf_counter
 from typing import Literal, NotRequired, TypedDict
 from urllib.parse import unquote, urlparse
 
@@ -9,8 +10,15 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 
-from arol_ai.access import ANONYMOUS, AccessContext, AccessDenied, Domain, check_tenancy
-from arol_ai.agents.maintenance import assess_maintenance, maintenance_due_requested
+from arol_ai.access import (
+    ANONYMOUS,
+    AccessContext,
+    AccessDenied,
+    Domain,
+    check_domain,
+    check_tenancy,
+)
+from arol_ai.agents.maintenance import assess_maintenance
 from arol_ai.config import get_settings
 from arol_ai.data.manifest_repository import ManifestMachineRepository
 from arol_ai.data.repository import MachineContextRepository
@@ -24,19 +32,20 @@ from arol_ai.domain.models import (
     ServiceHistoryRecord,
     TelemetrySnapshot,
 )
-from arol_ai.graph.edges import classify_intents
+from arol_ai.graph.edges import agents_for_intents, routing_reason
 from arol_ai.graph.nodes import (
     _requires_grounded_safety_answer,
     action_planner_node,
     answer_node,
     business_agent_node,
-    business_data_requested,
     doc_agent_node,
     machine_label,
+    supervisor_guard,
     supervisor_node,
     telemetry_agent_node,
     troubleshooting_agent_node,
 )
+from arol_ai.graph.operation_routing import legacy_plan
 from arol_ai.graph.state import ActionItem, DiagnosticStep, Evidence, GraphState
 from arol_ai.llm.providers import (
     LLMProvider,
@@ -44,9 +53,15 @@ from arol_ai.llm.providers import (
     build_llm_provider,
     stream_synthesis,
 )
+from arol_ai.observability import metrics
 from arol_ai.rag.ingestion import _manuals_dir
 from arol_ai.tools.base import ToolCallRecord
 from arol_ai.tools.registry import ToolRegistry, build_tool_registry
+from arol_ai.workflows.executor import WorkflowExecutor
+from arol_ai.workflows.operations import SPECS, RoutePlan
+from arol_ai.workflows.planner import DecisionPlanner, OllamaPlanner, Planner, PlannerUnavailable
+
+logger = logging.getLogger(__name__)
 
 AgentNodeName = Literal["doc-agent", "telemetry-agent", "troubleshooting-agent", "business-agent"]
 RouteName = Literal[
@@ -64,6 +79,7 @@ AGENT_SEQUENCE: tuple[AgentNodeName, ...] = (
 )
 WORKFLOW_NODES: tuple[str, ...] = (
     "supervisor",
+    "load-context",
     "doc-agent",
     "telemetry-agent",
     "troubleshooting-agent",
@@ -101,10 +117,19 @@ class Orchestrator:
         tools: ToolRegistry | None = None,
         llm_provider: LLMProvider | None = None,
         checkpointer: InMemorySaver | None = None,
+        planner: Planner | None = None,
     ) -> None:
         self.repository = repository or ManifestMachineRepository()
         self.tools = tools or build_tool_registry()
-        self.llm_provider = llm_provider or build_llm_provider()
+        settings = get_settings()
+        self.llm_provider = llm_provider or build_llm_provider(settings)
+        self.executor = WorkflowExecutor(self.repository)
+        self.routing_mode = "workflow" if planner else settings.routing_mode
+        if self.routing_mode not in {"legacy", "shadow", "workflow", "typed-only"}:
+            raise ValueError("Invalid ROUTING_MODE.")
+        self.planner = planner
+        if self.planner is None and self.routing_mode in {"shadow", "workflow"}:
+            self.planner = build_operation_planner(settings)
         self.checkpointer = checkpointer or _build_checkpointer()
         self.graph = self._build_graph()
 
@@ -117,7 +142,7 @@ class Orchestrator:
             yield _sse_event(event, payload)
 
     def stream_chat_events(self, request: dict) -> Iterator[tuple[str, dict]]:
-        context = self._request_context(request)
+        context = self.executor.identity(request["machineId"])
         if context.machine is None:
             raise ValueError("Machine not found.")
 
@@ -179,6 +204,10 @@ class Orchestrator:
             )
             if draft:
                 yield ("token", {"delta": draft})
+        elif final_state.answer_context is not None and self.routing_mode == "workflow":
+            final_state.answer = str(final_state.answer_context.get("draft") or "")
+            if final_state.answer:
+                yield ("token", {"delta": final_state.answer})
         elif final_state.answer_context is not None:
             yield (
                 "progress",
@@ -223,7 +252,7 @@ class Orchestrator:
         yield ("done", final_state.to_response())
 
     def _run_graph(self, request: dict) -> GraphState:
-        context = self._request_context(request)
+        context = self.executor.identity(request["machineId"])
         if context.machine is None:
             raise ValueError("Machine not found.")
 
@@ -234,56 +263,14 @@ class Orchestrator:
         return final_state["graph_state"]
 
     def _request_context(self, request: dict) -> MachineContext:
-        intents = classify_intents(request["message"])
-        access: AccessContext = request.get("access") or ANONYMOUS
-        # Loaded only if this identity may read it. Fetching a domain and then
-        # declining to mention it still puts the data in the answer composer's
-        # hands, where one branch that reads it straight from the context is
-        # enough to leak it past every check the agents made.
-        requested_business = business_data_requested(request["message"])
-        resources = {
-            resource
-            for resource, requested in requested_business.items()
-            if requested
-            and access.can_see(
-                Domain.OPERATIONAL if resource == "service_history" else Domain.COMMERCIAL
-            )
-        }
-        include_business = "business" in intents and bool(resources)
-        include_telemetry = bool(
-            {"telemetry", "troubleshooting"}.intersection(intents)
-        ) and access.can_see(Domain.OPERATIONAL)
-        if isinstance(self.repository, ManifestMachineRepository):
-            identity = self.repository.get_machine_context(
-                request["machineId"],
-                include_business=False,
-                include_telemetry=False,
-            )
-            if identity.machine is None or not access.owns(identity.machine.company_id):
-                return identity
-            context = self.repository.get_machine_context(
-                request["machineId"],
-                include_business=include_business,
-                include_telemetry=include_telemetry,
-                business_resources=resources,
-            )
-        else:
-            context = self.repository.get_machine_context(request["machineId"])
-        if not access.can_see(Domain.OPERATIONAL):
-            context = replace(context, telemetry=None, service_history=[])
-            if context.contract:
-                context = replace(
-                    context,
-                    contract=replace(
-                        context.contract,
-                        open_ticket_count=None,
-                        ticket_count=None,
-                        last_scheduled_maintenance=None,
-                    ),
-                )
-        if not access.can_see(Domain.COMMERCIAL):
-            context = replace(context, contract=None, orders=[], quotes=[])
-        return context
+        identity = self.executor.identity(request["machineId"])
+        if identity.machine is None:
+            return identity
+        state = self._initial_workflow_state(
+            {"sessionId": "", **request}, context=identity, streaming=False
+        )
+        self._supervisor(state)
+        return self._load_context(state)["context"]
 
     @staticmethod
     def _initial_workflow_state(
@@ -326,6 +313,7 @@ class Orchestrator:
     def _build_graph(self):
         workflow = StateGraph(WorkflowState)
         workflow.add_node("supervisor", self._supervisor)
+        workflow.add_node("load-context", self._load_context)
         workflow.add_node("doc-agent", self._doc_agent)
         workflow.add_node("telemetry-agent", self._telemetry_agent)
         workflow.add_node("troubleshooting-agent", self._troubleshooting_agent)
@@ -334,7 +322,8 @@ class Orchestrator:
         workflow.add_node("answer", self._answer)
 
         workflow.add_edge(START, "supervisor")
-        workflow.add_conditional_edges("supervisor", _route_from_supervisor, _route_map())
+        workflow.add_edge("supervisor", "load-context")
+        workflow.add_conditional_edges("load-context", _route_from_supervisor, _route_map())
         workflow.add_conditional_edges("doc-agent", _route_after_doc_agent, _route_map())
         workflow.add_conditional_edges(
             "telemetry-agent", _route_after_telemetry_agent, _route_map()
@@ -351,7 +340,78 @@ class Orchestrator:
         return workflow.compile(checkpointer=self.checkpointer)
 
     def _supervisor(self, state: WorkflowState) -> dict:
-        return {"graph_state": supervisor_node(state["graph_state"], self.llm_provider)}
+        graph_state = state["graph_state"]
+        if not supervisor_guard(graph_state):
+            return {"graph_state": graph_state}
+
+        if self.routing_mode in {"legacy", "shadow"} or graph_state.safety_sensitive:
+            supervisor_node(graph_state, self.llm_provider)
+            plan = legacy_plan(graph_state.operator_context, graph_state.intents)
+            if self.routing_mode == "shadow" and not graph_state.safety_sensitive:
+                self._model_plan(graph_state, shadow=True)
+        else:
+            plan = self._model_plan(graph_state)
+            graph_state.routing_unavailable = plan.outcome == "unavailable"
+            graph_state.intents = (
+                list(dict.fromkeys(
+                    intent for item in plan.unique_operations() for intent in SPECS[item.name].intents
+                ))
+                if plan.outcome == "execute"
+                else ["conversation" if plan.outcome == "conversation" else "clarification"]
+            )
+            graph_state.agent_trace = agents_for_intents(graph_state.intents)
+            graph_state.routing_reason = routing_reason(graph_state.intents, graph_state.agent_trace)
+            if graph_state.routing_unavailable:
+                graph_state.routing_reason = "Chat routing is unavailable."
+            graph_state.routed_by_model = self.planner is not None
+
+        graph_state.operations = [item.model_dump() for item in plan.unique_operations()]
+        return {"graph_state": graph_state}
+
+    def _model_plan(self, state: GraphState, *, shadow: bool = False) -> RoutePlan:
+        if self.planner is None:
+            return RoutePlan(outcome="unavailable")
+        recent_turns = [
+            item["content"] for item in state.messages
+            if item.get("role") == "user" and isinstance(item.get("content"), str)
+        ]
+        if recent_turns and recent_turns[-1] == state.operator_context:
+            recent_turns.pop()
+        started = perf_counter()
+        try:
+            plan = self.planner.plan(state.operator_context, recent_turns[-2:])
+        except PlannerUnavailable:
+            plan = RoutePlan(outcome="unavailable")
+        elapsed = (perf_counter() - started) * 1000
+        metrics.observe("arol_routing_ms", elapsed, {"mode": self.routing_mode})
+        logger.info(
+            "workflow_plan",
+            extra={
+                "planner": self.planner.name,
+                "plan_version": plan.version,
+                "operations": [item.name for item in plan.unique_operations()],
+                "outcome": plan.outcome,
+                "routing_ms": elapsed,
+                "shadow": shadow,
+            },
+        )
+        return plan
+
+    def _load_context(self, state: WorkflowState) -> dict:
+        graph_state = state["graph_state"]
+        requests = graph_state.operations or []
+        if not requests:
+            return {"context": state["context"]}
+        plan = RoutePlan.model_validate({"outcome": "execute", "operations": requests})
+        for item in plan.unique_operations():
+            denial = check_domain(
+                graph_state.access, SPECS[item.name].domain, machine_id=graph_state.machine_id
+            )
+            if denial:
+                graph_state.deny(denial)
+        context = self.executor.read(state["context"], graph_state.access, plan)
+        graph_state.resource_errors = context.business_errors
+        return {"context": context, "graph_state": graph_state}
 
     def _doc_agent(self, state: WorkflowState) -> dict:
         graph_state = doc_agent_node(
@@ -390,7 +450,9 @@ class Orchestrator:
         )
         context = state["context"]
         if (
-            maintenance_due_requested(graph_state.operator_context)
+            any(
+                item["name"] == "assess_maintenance_due" for item in graph_state.operations or []
+            )
             and graph_state.access.can_see(Domain.OPERATIONAL)
             and not graph_state.safety_blocked
             and not graph_state.tenancy_denied
@@ -458,7 +520,7 @@ class Orchestrator:
             _context_machine_label(state["context"]),
             state["context"].telemetry,
             state["context"].contract,
-            None if state.get("streaming") else self.llm_provider,
+            None if state.get("streaming") or self.routing_mode == "workflow" else self.llm_provider,
             orders=state["context"].orders,
             service_history=state["context"].service_history,
             quotes=state["context"].quotes,
@@ -505,8 +567,9 @@ def graph_definition(*, session_persistence: str = "in-memory") -> dict:
         "nodes": list(WORKFLOW_NODES),
         "edges": [
             {"from": "START", "to": "supervisor", "type": "direct"},
+            {"from": "supervisor", "to": "load-context", "type": "direct"},
             {
-                "from": "supervisor",
+                "from": "load-context",
                 "to": [
                     "doc-agent",
                     "telemetry-agent",
@@ -592,6 +655,18 @@ def _next_route(graph_state: GraphState, after: AgentNodeName | None) -> RouteNa
             return agent
 
     return "action-planner"
+
+
+def build_operation_planner(settings) -> Planner:
+    base_url = settings.routing_url or settings.ollama_base_url
+    if settings.routing_provider == "decision":
+        return DecisionPlanner(
+            base_url, settings.routing_model, settings.routing_timeout_seconds,
+            settings.routing_threshold,
+        )
+    if settings.routing_provider != "ollama":
+        raise ValueError("Invalid ROUTING_PROVIDER.")
+    return OllamaPlanner(base_url, settings.routing_model, settings.routing_timeout_seconds)
 
 
 def _build_checkpointer() -> InMemorySaver:

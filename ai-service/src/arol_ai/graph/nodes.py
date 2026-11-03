@@ -37,6 +37,8 @@ from arol_ai.rag.text import (
 )
 from arol_ai.tools.base import ToolCallRecord
 from arol_ai.tools.registry import ToolRegistry
+from arol_ai.workflows.executor import RESOURCE_DOMAINS
+from arol_ai.workflows.operations import SPECS
 
 ACTION_VERBS = (
     "access",
@@ -57,7 +59,7 @@ ACTION_VERBS = (
 SAFETY_QUERY_TERMS = {"door", "emergency", "guard", "interlock", "safety", "stop", "voltage"}
 
 
-def supervisor_node(state: GraphState, llm_provider: LLMProvider | None = None) -> GraphState:
+def supervisor_guard(state: GraphState) -> bool:
     if state.tenancy_denied:
         # Nothing downstream should run: no agent, no tool, no retrieval. The
         # refusal is the whole answer.
@@ -66,7 +68,7 @@ def supervisor_node(state: GraphState, llm_provider: LLMProvider | None = None) 
         state.routing_reason = (
             "The machine belongs to another company's fleet. No specialized tools were called."
         )
-        return state
+        return False
 
     guardrail_reason = classify_blocked_request(state.operator_context)
     if guardrail_reason:
@@ -77,9 +79,15 @@ def supervisor_node(state: GraphState, llm_provider: LLMProvider | None = None) 
         state.routing_reason = (
             f"{guardrail_reason} request detected. No specialized tools were called."
         )
-        return state
+        return False
 
     state.safety_sensitive = requires_safety_grounding(state.operator_context)
+    return True
+
+
+def supervisor_node(state: GraphState, llm_provider: LLMProvider | None = None) -> GraphState:
+    if not supervisor_guard(state):
+        return state
     state.intents = classify_intents(state.operator_context)
 
     # Keywords could not place the question. Before refusing an operator who may
@@ -117,14 +125,21 @@ def doc_agent_node(
         return state
 
     query = _manual_retrieval_query(state, telemetry)
-    grounding_query = state.operator_context
+    denial = check_domain(state.access, Domain.COMMON, machine_id=state.machine_id)
+    if denial is not None:
+        state.deny(denial)
+        return state
+    grounding_query = state.alarm_query
     if (
         extract_alarm_code(grounding_query)
         and not alarm_code_phrases(grounding_query)
         and state.access.can_see(Domain.OPERATIONAL)
+        and "telemetry-agent" in state.agent_trace
     ):
         lookup = tools.alarm_lookup.run(machine_id=state.machine_id, query=grounding_query)
+        state.tool_calls.append(lookup.tool_call)
         if lookup.evidence:
+            state.evidence.append(lookup.evidence)
             query = f"{query}\nRecorded condition: {lookup.evidence.excerpt}"
             grounding_query = query
     result = tools.manual_search.run(
@@ -158,11 +173,13 @@ def telemetry_agent_node(
         state.deny(denial)
         return state
 
-    requested_alarm_code = extract_alarm_code(state.operator_context)
+    requested_alarm_code = extract_alarm_code(state.alarm_query)
     if requested_alarm_code:
+        if any(call.name == tools.alarm_lookup.name for call in state.tool_calls):
+            return state
         result = tools.alarm_lookup.run(
             machine_id=state.machine_id,
-            query=state.operator_context,
+            query=state.alarm_query,
         )
         if result.evidence is not None:
             state.evidence.append(result.evidence)
@@ -193,7 +210,7 @@ def troubleshooting_agent_node(
         state.deny(denial)
         telemetry = None
 
-    requested_alarm_code = extract_alarm_code(state.operator_context)
+    requested_alarm_code = extract_alarm_code(state.alarm_query)
     if (
         requested_alarm_code
         and telemetry is not None
@@ -225,11 +242,11 @@ def business_agent_node(
     if state.safety_blocked or "business-agent" not in state.agent_trace:
         return state
 
-    requested = business_data_requested(state.operator_context)
+    requested = _planned_business_data(state)
     for resource, needed in list(requested.items()):
         if not needed:
             continue
-        domain = Domain.OPERATIONAL if resource == "service_history" else Domain.COMMERCIAL
+        domain = RESOURCE_DOMAINS[resource]
         denial = check_domain(state.access, domain, machine_id=state.machine_id)
         if denial is not None:
             if denial not in state.access_denials:
@@ -300,6 +317,12 @@ def answer_node(
         state.answer = build_guardrail_response(machine_label, state.guardrail_reason)
         return state
 
+    if state.routing_unavailable:
+        state.answer = (
+            "Chat routing is temporarily unavailable. You can still use the machine's data panels."
+        )
+        return state
+
     # When everything the turn asked for was refused, the refusal is the answer.
     # Saying it plainly is the point: an operator must never be left to read a
     # thinner reply as "there is nothing to report".
@@ -325,7 +348,7 @@ def answer_node(
 
     active_agents = state.agent_trace[1:] or ["supervisor"]
     composer = StructuredAnswerComposer(machine_label=machine_label, route=active_agents)
-    requested_alarm_code = extract_alarm_code(state.operator_context)
+    requested_alarm_code = extract_alarm_code(state.alarm_query)
     alarm_evidence = next(
         (
             item
@@ -382,7 +405,7 @@ def answer_node(
             ["I could not find a cited manual passage for that topic in the current machine data."],
         )
 
-    requested_business_data = business_data_requested(state.operator_context)
+    requested_business_data = _planned_business_data(state)
     if state.maintenance_assessment:
         composer.add_bullets("Maintenance due", state.maintenance_assessment)
     wants_entitlement = _business_section(
@@ -393,21 +416,21 @@ def answer_node(
     elif wants_entitlement:
         composer.add_bullets(
             "Service standing",
-            ["No service record is available for this machine."],
+            [state.resource_errors.get("entitlement", "No service record is available for this machine.")],
         )
 
     if _business_section(state, requested_business_data, "quotes", Domain.COMMERCIAL):
         composer.add_bullets(
             "Quotations",
             [_quote_sentence(quote) for quote in _recent_quotes(quotes)]
-            or ["No quotations were issued to this company."],
+            or [state.resource_errors.get("quotes", "No quotations were issued to this company.")],
         )
 
     if _business_section(state, requested_business_data, "orders", Domain.COMMERCIAL):
         composer.add_bullets(
             "Orders",
             [_order_sentence(item) for item in _recent_orders(orders)]
-            or ["No orders were found for this machine."],
+            or [state.resource_errors.get("orders", "No orders were found for this machine.")],
         )
 
     if (
@@ -422,7 +445,10 @@ def answer_node(
         # An operator asking what is open is asking about outstanding work.
         # Listing closed tickets alongside invited the answer to describe a
         # resolved ticket as though it were still running.
-        wants_open_only = _asks_for_open_work(state.operator_context)
+        wants_open_only = (
+            _asks_for_open_work(state.operator_context) if state.operations is None else
+            any(operation.get("service_status") == "open" for operation in state.operations)
+        )
         listed = (
             [item for item in service_history if item.is_open]
             if wants_open_only
@@ -433,7 +459,9 @@ def answer_node(
             [f"Maintenance tickets: {open_count} open of {len(service_history)} recorded"]
             + (
                 [_ticket_sentence(item) for item in _recent_tickets(listed)]
-                or ["No maintenance tickets are currently open for this machine."]
+                or [state.resource_errors.get(
+                    "service_history", "No matching maintenance records were found."
+                )]
             ),
         )
 
@@ -498,6 +526,15 @@ def _business_section(state: GraphState, requested: dict[str, bool], key: str, d
     code that is the wrong thing to leave as a line to diff.
     """
     return "business-agent" in state.agent_trace and requested[key] and state.access.can_see(domain)
+
+
+def _planned_business_data(state: GraphState) -> dict[str, bool]:
+    if state.operations is None:
+        return business_data_requested(state.operator_context)
+    requested = {
+        resource for operation in state.operations for resource in SPECS[operation["name"]].resources
+    }
+    return {resource: resource in requested for resource in RESOURCE_DOMAINS}
 
 
 def business_data_requested(query: str) -> dict[str, bool]:

@@ -1,3 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
+
 from arol_ai.config import Settings, get_settings
 from arol_ai.connectors.business import (
     BusinessConnector,
@@ -39,6 +42,7 @@ class ManifestMachineRepository:
         include_business: bool = True,
         include_telemetry: bool = True,
         business_resources: set[str] | None = None,
+        parallel: bool = False,
     ) -> MachineContext:
         entry = self._find_entry(machine_id)
 
@@ -50,63 +54,44 @@ class ManifestMachineRepository:
                 contract=None,
             )
 
-        telemetry = self.telemetry.latest_snapshot(machine_id) if include_telemetry else None
-        contract = None
-        orders = []
-        service_history = []
-        quotes = []
-        business_error = None
-        business_errors: dict[str, str] = {}
+        requested = (
+            {"entitlement", "orders", "service_history", "quotes"}
+            if business_resources is None else business_resources
+        )
+        loaders = {}
+        if include_telemetry:
+            loaders["telemetry"] = lambda: self.telemetry.latest_snapshot(machine_id)
         if include_business:
-            requested = business_resources or {
-                "entitlement",
-                "orders",
-                "service_history",
-                "quotes",
-            }
             if "entitlement" in requested:
-                try:
-                    contract = self.business.service_contract(machine_id)
-                except BusinessConnectorError:
-                    business_errors["entitlement"] = (
-                        "Service entitlement data is temporarily unavailable."
-                    )
+                loaders["entitlement"] = lambda: self.business.service_contract(machine_id)
             if "orders" in requested:
-                try:
-                    orders = getattr(
-                        self.business,
-                        "orders",
-                        lambda _machine_id: [],
-                    )(machine_id)
-                except BusinessConnectorError:
-                    business_errors["orders"] = "Order data is temporarily unavailable."
+                loaders["orders"] = lambda: getattr(self.business, "orders", lambda _: [])(machine_id)
             if "service_history" in requested:
-                try:
-                    service_history = getattr(
-                        self.business,
-                        "service_history",
-                        lambda _machine_id: [],
-                    )(machine_id)
-                except BusinessConnectorError:
-                    business_errors["service_history"] = (
-                        "Service history is temporarily unavailable."
-                    )
-            if "quotes" in requested:
-                company_id = getattr(entry, "company_id", None)
-                if company_id:
-                    try:
-                        quotes = getattr(
-                            self.business,
-                            "quotes",
-                            lambda _company_id: [],
-                        )(company_id)
-                    except BusinessConnectorError:
-                        business_errors["quotes"] = "Quotation data is temporarily unavailable."
-            if business_errors:
-                if require_business:
-                    raise BusinessConnectorError("A required business resource is unavailable.")
-                business_error = "Some business data is temporarily unavailable."
+                loaders["service_history"] = lambda: getattr(
+                    self.business, "service_history", lambda _: []
+                )(machine_id)
+            if "quotes" in requested and entry.company_id:
+                loaders["quotes"] = lambda: getattr(
+                    self.business, "quotes", lambda _: []
+                )(entry.company_id)
 
+        if parallel and len(loaders) > 1:
+            with ThreadPoolExecutor(max_workers=len(loaders)) as pool:
+                futures = {
+                    key: pool.submit(copy_context().run, self._read, key, load)
+                    for key, load in loaders.items()
+                }
+                results = {key: future.result() for key, future in futures.items()}
+        else:
+            results = {key: self._read(key, load) for key, load in loaders.items()}
+
+        data = {key: value for key, (value, error) in results.items() if error is None}
+        business_errors = {
+            key: error for key, (_, error) in results.items() if error is not None
+        }
+        if require_business and business_errors:
+            raise BusinessConnectorError("A required business resource is unavailable.")
+        telemetry = data.get("telemetry")
         return MachineContext(
             machine=self._machine(
                 machine_id=machine_id,
@@ -115,13 +100,26 @@ class ManifestMachineRepository:
             ),
             manual=self._manual(entry),
             telemetry=telemetry,
-            contract=contract,
-            orders=orders,
-            service_history=service_history,
-            quotes=quotes,
-            business_error=business_error,
+            contract=data.get("entitlement"),
+            orders=data.get("orders", []),
+            service_history=data.get("service_history", []),
+            quotes=data.get("quotes", []),
+            business_error="Some business data is temporarily unavailable." if business_errors else None,
             business_errors=business_errors,
         )
+
+    @staticmethod
+    def _read(resource, load):
+        try:
+            return load(), None
+        except BusinessConnectorError:
+            label = {
+                "entitlement": "Service entitlement",
+                "orders": "Order",
+                "service_history": "Service history",
+                "quotes": "Quotation",
+            }[resource]
+            return None, f"{label} data is temporarily unavailable."
 
     def list_machine_ids(self) -> list[str]:
         return sorted(entry.machine_id for entry in load_manifest(self.manuals_dir))

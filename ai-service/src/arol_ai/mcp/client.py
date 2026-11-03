@@ -175,7 +175,9 @@ class McpClient:
 
     def _request(self, method: str, params: dict) -> dict:
         with self._lock:
-            return self._request_unlocked(method, params, include_protocol_header=True)
+            request_id = self._next_request_id
+            self._next_request_id += 1
+        return self._send_request(request_id, method, params, self.protocol_version)
 
     def _request_unlocked(
         self,
@@ -186,6 +188,13 @@ class McpClient:
     ) -> dict:
         request_id = self._next_request_id
         self._next_request_id += 1
+        return self._send_request(
+            request_id, method, params, self.protocol_version if include_protocol_header else None
+        )
+
+    def _send_request(
+        self, request_id: int, method: str, params: dict, protocol_version: str | None
+    ) -> dict:
         response = self.transport.send(
             {
                 "jsonrpc": "2.0",
@@ -193,7 +202,7 @@ class McpClient:
                 "method": method,
                 "params": params,
             },
-            protocol_version=self.protocol_version if include_protocol_header else None,
+            protocol_version=protocol_version,
         )
         if not isinstance(response, dict):
             raise McpError(f"MCP request {method!r} returned no JSON-RPC response.")

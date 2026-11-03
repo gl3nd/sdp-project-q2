@@ -1,13 +1,64 @@
 """Machine-specific maintenance intervals with auditable, bounded hour estimates."""
 
 import re
+from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
 import fitz
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from arol_ai.config import platform_today
 from arol_ai.graph.state import Evidence
+
+
+class OemInterval(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    task_id: str = Field(min_length=1)
+    manual_revision: str = Field(min_length=1)
+    interval_hours: float = Field(gt=0, allow_inf_nan=False)
+    page: int = Field(ge=1)
+
+
+class OperatingHours(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    counter_id: str = Field(min_length=1)
+    hours: float = Field(ge=0, allow_inf_nan=False)
+    recorded_at: AwareDatetime
+
+
+class TaskCompletion(OperatingHours):
+    task_id: str = Field(min_length=1)
+    verified: bool
+
+
+def evaluate_interval(
+    interval: OemInterval,
+    current: OperatingHours | None,
+    completions: list[TaskCompletion],
+    *,
+    current_revision: str,
+    now: datetime,
+    stale_after: timedelta,
+) -> str:
+    if (
+        interval.manual_revision != current_revision or current is None
+        or not timedelta(0) <= now - current.recorded_at <= stale_after
+    ):
+        return "unknown"
+    matching = [
+        completion for completion in completions
+        if completion.verified and completion.task_id == interval.task_id
+        and completion.recorded_at <= current.recorded_at
+    ]
+    if not matching:
+        return "unknown"
+    latest = max(matching, key=lambda completion: completion.recorded_at)
+    if latest.counter_id != current.counter_id or latest.hours > current.hours:
+        return "unknown"
+    return "due" if current.hours - latest.hours >= interval.interval_hours else "not_due"
 
 
 def maintenance_due_requested(query: str) -> bool:
@@ -118,7 +169,7 @@ def assess_maintenance(
         if not rows:
             status = "Due status unknown: telemetry history is unavailable."
         elif productive >= hours:
-            status = f"Threshold reached in the observed window ({productive:.1f} >= {hours} h); check the task log and perform it if not already completed."  # noqa: E501 - one regex reads worse split across concatenation
+            status = f"Threshold reached in the observed window ({productive:.1f} >= {hours} h). Due status is unknown. Verify the last task completion."  # noqa: E501 - one regex reads worse split across concatenation
         else:
             status = f"{hours - productive:.1f} productive hours remain to the first observed-window threshold; lifetime due status is unknown."  # noqa: E501 - one regex reads worse split across concatenation
         bullets.append(

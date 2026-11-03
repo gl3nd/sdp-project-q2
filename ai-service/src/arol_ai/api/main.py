@@ -422,23 +422,13 @@ def machine_warranty(machine_id: str, http_request: Request) -> dict:
 
 @app.get("/api/v1/machines/{machine_id}/orders")
 def machine_orders(machine_id: str, http_request: Request) -> list[dict]:
-    context = _authorized_machine_context(
-        machine_id,
-        http_request,
-        require_business=True,
-        business_resources={"orders"},
-    )
+    context = _run_machine_operation(machine_id, http_request, "list_orders")
     return [order.to_dict() for order in context.orders]
 
 
 @app.get("/api/v1/machines/{machine_id}/service-history")
 def machine_service_history(machine_id: str, http_request: Request) -> list[dict]:
-    context = _authorized_machine_context(
-        machine_id,
-        http_request,
-        require_business=True,
-        business_resources={"service_history"},
-    )
+    context = _run_machine_operation(machine_id, http_request, "list_service_history")
     return [record.to_dict() for record in context.service_history]
 
 
@@ -954,6 +944,27 @@ def _chat_orchestrator_request(
         )
     request["message"] += attachment_context
     return request, diagnostic_signal
+
+
+def _run_machine_operation(machine_id: str, http_request: Request, name: str):
+    from arol_ai.workflows.executor import WorkflowExecutor
+    from arol_ai.workflows.operations import SPECS, OperationRequest, operation_plan
+
+    auth_context = require_internal_auth(http_request, settings)
+    enforce_machine_access(auth_context, machine_id)
+    executor = WorkflowExecutor(ManifestMachineRepository(settings))
+    identity = executor.identity(machine_id)
+    if identity.machine is None:
+        raise HTTPException(status_code=404, detail="Machine not found.")
+    enforce_tenancy(auth_context, identity.machine.company_id, machine_id)
+    if not auth_context.access.can_see(SPECS[name].domain):
+        raise HTTPException(status_code=403, detail="Your role does not include this data.")
+    context = executor.read(
+        identity, auth_context.access, operation_plan(OperationRequest(name=name))
+    )
+    if context.business_errors:
+        raise HTTPException(status_code=503, detail="Business data source is unavailable.")
+    return context
 
 
 def _authorized_machine_context(
