@@ -379,7 +379,11 @@ class InMemorySessionStore:
         )
 
 
-def build_session_store(*, ttl_seconds: int) -> SessionStore:
+def build_session_store(*, ttl_seconds: int, database_url: str | None = None) -> SessionStore:
+    if database_url:
+        from arol_ai.session_postgres import PostgresSessionStore
+
+        return PostgresSessionStore(database_url, ttl_seconds=ttl_seconds)
     return InMemorySessionStore(ttl_seconds=ttl_seconds)
 
 
