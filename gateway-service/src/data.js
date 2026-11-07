@@ -12,6 +12,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { findMachine, listMachines } from './dataset.js'
+import { telemetryAuth } from './service-tokens.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -204,19 +205,19 @@ function relatedManualsFromManifest(entries, machineId) {
 export async function getLatestTelemetry(machineId, requestId) {
   return getTelemetryJson(
     `/api/v1/machines/${encodeURIComponent(machineId)}/telemetry/latest`,
-    requestId,
+    requestId, machineId,
   )
 }
 
 export async function getMachineTelemetryHistory(machineId, limit = 24, requestId) {
   return getTelemetryJson(
     `/api/v1/machines/${encodeURIComponent(machineId)}/telemetry/history?limit=${encodeURIComponent(limit)}`,
-    requestId,
+    requestId, machineId,
   )
 }
 
 export async function getMachineAlarms(machineId, requestId) {
-  return getTelemetryJson(`/api/v1/machines/${encodeURIComponent(machineId)}/alarms`, requestId)
+  return getTelemetryJson(`/api/v1/machines/${encodeURIComponent(machineId)}/alarms`, requestId, machineId)
 }
 
 /**
@@ -234,7 +235,7 @@ async function getLatestTelemetrySafe(machineId, requestId) {
   }
 }
 
-async function getTelemetryJson(pathname, requestId) {
+async function getTelemetryJson(pathname, requestId, machineId) {
   if (!telemetryServiceUrl) {
     throw new UpstreamUnavailableError('Telemetry service is not configured.', {
       source: 'telemetry',
@@ -247,6 +248,7 @@ async function getTelemetryJson(pathname, requestId) {
       headers: {
         Accept: 'application/json',
         ...(telemetrySecret ? { 'X-Arol-Mcp-Secret': telemetrySecret } : {}),
+        ...telemetryAuth(machineId),
         ...(requestId ? { 'X-Request-Id': requestId } : {}),
       },
       signal: AbortSignal.timeout(Number(process.env.TELEMETRY_SERVICE_TIMEOUT_MS ?? 3000)),

@@ -2,7 +2,6 @@ import json
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
-from hmac import compare_digest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock
 
@@ -70,6 +69,13 @@ class DocumentMcpHandler(BaseHTTPRequestHandler):
         message = self._read_json()
         if message is None:
             return
+        if self.mcp_claims is not None and message.get("method") == "tools/call":
+            from arol_ai.service_tokens import allows_machine, tool_arguments
+
+            _, arguments = tool_arguments(message)
+            if not allows_machine(self.mcp_claims, arguments.get("machineId"), "common"):
+                self._send_json({"error": "This MCP operation is forbidden."}, 403)
+                return
         response = dispatch_mcp(message)
         if response is None:
             self.send_response(202)
@@ -81,11 +87,9 @@ class DocumentMcpHandler(BaseHTTPRequestHandler):
         return
 
     def _authorized(self) -> bool:
-        secret = os.environ.get("MCP_SHARED_SECRET", "")
-        return bool(secret) and compare_digest(
-            self.headers.get("X-Arol-Mcp-Secret", ""),
-            secret,
-        )
+        from arol_ai.service_tokens import authenticate_mcp
+
+        return authenticate_mcp(self, "doc-mcp")
 
     def _read_json(self) -> dict | None:
         try:

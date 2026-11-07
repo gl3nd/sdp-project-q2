@@ -5,7 +5,7 @@ import threading
 import unittest
 from http.server import ThreadingHTTPServer
 
-from server import BusinessMcpHandler, MCP_PROTOCOL_VERSION, dispatch_mcp
+from server import MCP_PROTOCOL_VERSION, BusinessMcpHandler, dispatch_mcp
 
 
 class BusinessMcpServerTest(unittest.TestCase):

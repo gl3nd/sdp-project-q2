@@ -40,6 +40,7 @@ class McpTelemetryConnector:
         self.client = client or McpClient(
             HttpMcpTransport(
                 base_url,
+                audience="telemetry-mcp",
                 shared_secret=shared_secret,
                 timeout_seconds=timeout_seconds,
             ),

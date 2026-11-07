@@ -1,6 +1,5 @@
 import json
 import os
-from hmac import compare_digest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -129,17 +128,23 @@ class TelemetryHandler(BaseHTTPRequestHandler):
             return
 
         if parsed.path == "/api/v1/machines":
-            self._send_json({"machineIds": machine_ids()})
+            self._send_json({"machineIds": [item for item in machine_ids() if self._allows(item)]})
             return
 
         match = _match_machine_route(parsed.path, "/telemetry/latest")
         if match:
+            if not self._allows(match):
+                self._send_json({"error": "This machine is forbidden."}, 403)
+                return
             payload = latest(match)
             self._send_json(payload if payload else {"error": "Machine not found."}, 200 if payload else 404)
             return
 
         match = _match_machine_route(parsed.path, "/telemetry/history")
         if match:
+            if not self._allows(match):
+                self._send_json({"error": "This machine is forbidden."}, 403)
+                return
             query = parse_qs(parsed.query)
             limit = _query_int(query.get("limit", ["60"])[0], default=60, maximum=1440)
             payload = history(match, limit)
@@ -148,6 +153,9 @@ class TelemetryHandler(BaseHTTPRequestHandler):
 
         match = _match_machine_route(parsed.path, "/alarms")
         if match:
+            if not self._allows(match):
+                self._send_json({"error": "This machine is forbidden."}, 403)
+                return
             if match not in machine_ids():
                 self._send_json({"error": "Machine not found."}, 404)
                 return
@@ -186,6 +194,13 @@ class TelemetryHandler(BaseHTTPRequestHandler):
         message = self._read_json()
         if message is None:
             return
+        if self.mcp_claims is not None and message.get("method") == "tools/call":
+            from arol_ai.service_tokens import allows_machine, tool_arguments
+
+            _, arguments = tool_arguments(message)
+            if not allows_machine(self.mcp_claims, arguments.get("machineId"), "operational"):
+                self._send_json({"error": "This MCP operation is forbidden."}, 403)
+                return
         response = dispatch_mcp(message)
         if response is None:
             self.send_response(202)
@@ -197,10 +212,15 @@ class TelemetryHandler(BaseHTTPRequestHandler):
         return
 
     def _authorized(self) -> bool:
-        secret = os.environ.get("MCP_SHARED_SECRET", "")
-        return bool(secret) and compare_digest(
-            self.headers.get("X-Arol-Mcp-Secret", ""),
-            secret,
+        from arol_ai.service_tokens import authenticate_mcp
+
+        return authenticate_mcp(self, "telemetry-mcp")
+
+    def _allows(self, machine_id: str) -> bool:
+        from arol_ai.service_tokens import allows_machine
+
+        return self.mcp_claims is None or allows_machine(
+            self.mcp_claims, machine_id, "operational"
         )
 
     def _read_json(self) -> dict | None:

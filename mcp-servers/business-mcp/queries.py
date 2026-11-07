@@ -78,6 +78,11 @@ def company_of_machine(machine_id: str) -> str | None:
     return row["companyId"] if row else None
 
 
+def company_of_quote(quote_id: str) -> str | None:
+    row = _query_one("SELECT companyId FROM Quotes WHERE quoteId = ?;", (quote_id,))
+    return row["companyId"] if row else None
+
+
 # --------------------------------------------------------------------------
 # Quotes
 # --------------------------------------------------------------------------
@@ -332,7 +337,7 @@ def list_maintenance_tickets(
 # Compatibility surface
 # --------------------------------------------------------------------------
 
-def get_service_entitlement(machine_id: str) -> dict | None:
+def get_service_entitlement(machine_id: str, *, include_maintenance: bool = True) -> dict | None:
     """Service standing for a machine, derived strictly from dataset facts.
 
     The workbook carries no warranty or SLA sheet, so nothing of that kind is
@@ -343,7 +348,7 @@ def get_service_entitlement(machine_id: str) -> dict | None:
     if not summary:
         return None
 
-    tickets = list_maintenance_tickets(machine_id=machine_id)
+    tickets = list_maintenance_tickets(machine_id=machine_id) if include_maintenance else []
     open_tickets = [
         ticket for ticket in tickets
         if ticket["ticketStatus"] in {"Open", "In progress", "Waiting for parts"}
@@ -359,10 +364,10 @@ def get_service_entitlement(machine_id: str) -> dict | None:
         "plantLocation": summary["plantLocation"],
         "acquisitionCost": summary["orderedTotal"],
         "currency": summary["currency"],
-        "openTicketCount": len(open_tickets),
+        "openTicketCount": len(open_tickets) if include_maintenance else None,
         "openTickets": open_tickets[:5],
         "lastScheduledMaintenance": scheduled[0]["createdDate"] if scheduled else None,
-        "ticketCount": len(tickets),
+        "ticketCount": len(tickets) if include_maintenance else None,
         # Stated explicitly so no caller mistakes absence for "not covered".
         "warrantyRecord": None,
         "warrantyNote": (

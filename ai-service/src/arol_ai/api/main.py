@@ -44,6 +44,7 @@ from arol_ai.llm.providers import LLMProviderError, provider_readiness
 from arol_ai.observability import metrics, reset_request_id, set_request_id, timed
 from arol_ai.prompts.registry import MODEL_PROMPTS, describe_prompts, load_prompt
 from arol_ai.rag.service import manual_index_status, search_manual_index
+from arol_ai.service_tokens import mcp_scope, mcp_token, service_key, tokens_required
 from arol_ai.sessions import (
     IdempotencyInProgress,
     SessionError,
@@ -58,7 +59,9 @@ MAX_ORCHESTRATOR_HISTORY_CHARS = 32_000
 SAFE_IDENTIFIER_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
 
 settings = get_settings()
-session_store = build_session_store(ttl_seconds=settings.session_ttl_seconds)
+session_store = build_session_store(
+    ttl_seconds=settings.session_ttl_seconds, database_url=settings.session_database_url
+)
 cors_origin = settings.cors_origin
 if cors_origin:
     app.add_middleware(
@@ -226,7 +229,12 @@ def prometheus_metrics() -> PlainTextResponse:
 def ready() -> dict:
     dependencies: dict[str, dict] = {
         "internalAuth": {
-            "status": ("ready" if configured_internal_secrets(settings) else "unavailable"),
+            "status": (
+                "ready" if (
+                    len(service_key("arol-ai").encode()) >= 32
+                    if tokens_required() else configured_internal_secrets(settings)
+                ) else "unavailable"
+            ),
         },
         "sessions": {"status": "ready", "persistence": session_store.persistence_type},
     }
@@ -442,11 +450,23 @@ def manuals_index_status(http_request: Request) -> dict:
 def manuals_search(request: ManualSearchRequest, http_request: Request) -> dict:
     auth_context = require_internal_auth(http_request, settings)
     enforce_machine_access(auth_context, request.machine_id)
+    if tokens_required():
+        identity = ManifestMachineRepository(settings).get_machine_context(
+            request.machine_id, include_business=False, include_telemetry=False
+        )
+        if identity.machine is None:
+            raise HTTPException(status_code=404, detail="Machine not found.")
+        enforce_tenancy(auth_context, identity.machine.company_id, request.machine_id)
+        if not auth_context.access.can_see(Domain.COMMON):
+            raise HTTPException(status_code=403, detail="Manual access is not allowed.")
     if not settings.doc_rag_enabled:
         raise HTTPException(status_code=503, detail="Document RAG is not enabled.")
 
     try:
-        with timed("arol_ai_rag_retrieval_duration_ms", {"operation": "manual_search"}):
+        with (
+            timed("arol_ai_rag_retrieval_duration_ms", {"operation": "manual_search"}),
+            mcp_scope(auth_context.access, request.machine_id),
+        ):
             evidence = search_manual_index(
                 machine_id=request.machine_id,
                 query=request.query,
@@ -959,9 +979,10 @@ def _run_machine_operation(machine_id: str, http_request: Request, name: str):
     enforce_tenancy(auth_context, identity.machine.company_id, machine_id)
     if not auth_context.access.can_see(SPECS[name].domain):
         raise HTTPException(status_code=403, detail="Your role does not include this data.")
-    context = executor.read(
-        identity, auth_context.access, operation_plan(OperationRequest(name=name))
-    )
+    with mcp_scope(auth_context.access, machine_id):
+        context = executor.read(
+            identity, auth_context.access, operation_plan(OperationRequest(name=name))
+        )
     if context.business_errors:
         raise HTTPException(status_code=503, detail="Business data source is unavailable.")
     return context
@@ -996,13 +1017,14 @@ def _authorized_machine_context(
     if business_resources and allowed != resources:
         raise HTTPException(status_code=403, detail="Your role does not include this data.")
     try:
-        context = repository.get_machine_context(
-            machine_id,
-            require_business=require_business,
-            include_business=bool(allowed),
-            include_telemetry=auth_context.access.can_see(Domain.OPERATIONAL),
-            business_resources=allowed,
-        )
+        with mcp_scope(auth_context.access, machine_id):
+            context = repository.get_machine_context(
+                machine_id,
+                require_business=require_business,
+                include_business=bool(allowed),
+                include_telemetry=auth_context.access.can_see(Domain.OPERATIONAL),
+                business_resources=allowed,
+            )
     except BusinessConnectorError as exc:
         raise HTTPException(status_code=503, detail="Business data source is unavailable.") from exc
     if context.machine is None:
@@ -1030,7 +1052,14 @@ def _mcp_readiness(endpoint: str, required_tools: set[str]) -> dict:
     if base_url.endswith("/mcp"):
         base_url = base_url.removesuffix("/mcp")
     headers = {"Accept": "application/json"}
-    if settings.mcp_shared_secret:
+    audience = {
+        settings.telemetry_service_url: "telemetry-mcp",
+        settings.business_mcp_url: "business-mcp",
+        settings.doc_mcp_url: "doc-mcp",
+    }.get(endpoint)
+    if audience and (tokens_required() or service_key(audience)):
+        headers["Authorization"] = f"Bearer {mcp_token(audience)}"
+    elif settings.mcp_shared_secret:
         headers["X-Arol-Mcp-Secret"] = settings.mcp_shared_secret
     try:
         request = UrlRequest(f"{base_url}/ready", headers=headers)

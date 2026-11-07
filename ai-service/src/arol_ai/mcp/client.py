@@ -5,6 +5,8 @@ from typing import Any, Protocol
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+from arol_ai.service_tokens import mcp_token, service_key, tokens_required
+
 MCP_PROTOCOL_VERSION = "2025-11-25"
 
 
@@ -31,11 +33,13 @@ class HttpMcpTransport:
         *,
         shared_secret: str | None = None,
         timeout_seconds: int = 10,
+        audience: str | None = None,
     ) -> None:
         normalized = endpoint.rstrip("/")
         self.endpoint = normalized if normalized.endswith("/mcp") else f"{normalized}/mcp"
         self.shared_secret = shared_secret
         self.timeout_seconds = timeout_seconds
+        self.audience = audience
 
     def send(self, message: dict, *, protocol_version: str | None = None) -> dict | None:
         headers = {
@@ -44,7 +48,14 @@ class HttpMcpTransport:
         }
         if protocol_version:
             headers["MCP-Protocol-Version"] = protocol_version
-        if self.shared_secret:
+        if self.audience and (tokens_required() or service_key(self.audience)):
+            try:
+                headers["Authorization"] = f"Bearer {mcp_token(self.audience)}"
+            except ValueError as exc:
+                raise McpError("MCP service token configuration is incomplete.") from exc
+        elif tokens_required():
+            raise McpError("MCP service audience is required.")
+        elif self.shared_secret:
             headers["X-Arol-Mcp-Secret"] = self.shared_secret
 
         request = Request(

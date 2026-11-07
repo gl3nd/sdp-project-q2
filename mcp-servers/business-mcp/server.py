@@ -1,6 +1,5 @@
 import json
 import os
-from hmac import compare_digest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from queries import (
@@ -153,7 +152,6 @@ class BusinessMcpHandler(BaseHTTPRequestHandler):
                 {
                     "status": "ok",
                     "service": "business-mcp",
-                    "machineCount": len(machine_ids()),
                 }
             )
             return
@@ -203,6 +201,15 @@ class BusinessMcpHandler(BaseHTTPRequestHandler):
         message = self._read_json()
         if message is None:
             return
+        if self.mcp_claims is not None and message.get("method") == "tools/call":
+            if not _allowed_business_call(self.mcp_claims, message):
+                self._send_json({"error": "This MCP operation is forbidden."}, 403)
+                return
+            from arol_ai.service_tokens import has_domain, tool_arguments
+
+            name, arguments = tool_arguments(message)
+            if name == "business.get_service_entitlement":
+                arguments["includeMaintenance"] = has_domain(self.mcp_claims, "operational")
         response = dispatch_mcp(message)
         if response is None:
             self.send_response(202)
@@ -214,11 +221,9 @@ class BusinessMcpHandler(BaseHTTPRequestHandler):
         return
 
     def _authorized(self) -> bool:
-        secret = os.environ.get("MCP_SHARED_SECRET", "")
-        return bool(secret) and compare_digest(
-            self.headers.get("X-Arol-Mcp-Secret", ""),
-            secret,
-        )
+        from arol_ai.service_tokens import authenticate_mcp
+
+        return authenticate_mcp(self, "business-mcp")
 
     def _read_json(self) -> dict | None:
         try:
@@ -247,6 +252,30 @@ class BusinessMcpHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+
+def _allowed_business_call(claims: dict, message: dict) -> bool:
+    from arol_ai.service_tokens import allows_company, allows_machine, tool_arguments
+    from queries import company_of_machine, company_of_quote
+
+    name, arguments = tool_arguments(message)
+    domain = "operational" if name in {
+        "business.list_maintenance_tickets", "business.list_service_history",
+    } else "commercial"
+    machine = arguments.get("machineId")
+    company = arguments.get("companyId")
+    if name in {"business.compare_quote_revisions", "business.get_quote"}:
+        quote = arguments.get("quoteId")
+        company = company_of_quote(quote) if isinstance(quote, str) else None
+        return isinstance(company, str) and allows_company(claims, company, domain)
+    if name == "business.list_quotes":
+        return isinstance(company, str) and allows_company(claims, company, domain)
+    if machine is not None:
+        return (
+            allows_machine(claims, machine, domain)
+            and (company is None or company_of_machine(machine) == company)
+        )
+    return False
 
 
 def dispatch_mcp(message: dict) -> dict | None:
@@ -337,7 +366,9 @@ def _run_tool(name: str, arguments: dict) -> object:
     if name == "business.machine_purchase_summary":
         return machine_purchase_summary(machine_id)
     if name == "business.get_service_entitlement":
-        return get_service_entitlement(machine_id)
+        return get_service_entitlement(
+            machine_id, include_maintenance=arguments.get("includeMaintenance", True) is True
+        )
     return list_service_history(machine_id)
 
 

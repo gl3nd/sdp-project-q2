@@ -55,6 +55,7 @@ from arol_ai.llm.providers import (
 )
 from arol_ai.observability import metrics
 from arol_ai.rag.ingestion import _manuals_dir
+from arol_ai.service_tokens import mcp_scope
 from arol_ai.tools.base import ToolCallRecord
 from arol_ai.tools.registry import ToolRegistry, build_tool_registry
 from arol_ai.workflows.executor import WorkflowExecutor
@@ -409,25 +410,28 @@ class Orchestrator:
             )
             if denial:
                 graph_state.deny(denial)
-        context = self.executor.read(state["context"], graph_state.access, plan)
+        with mcp_scope(graph_state.access, graph_state.machine_id):
+            context = self.executor.read(state["context"], graph_state.access, plan)
         graph_state.resource_errors = context.business_errors
         return {"context": context, "graph_state": graph_state}
 
     def _doc_agent(self, state: WorkflowState) -> dict:
-        graph_state = doc_agent_node(
-            state["graph_state"],
-            state["context"].manual,
-            state["context"].telemetry,
-            self.tools,
-        )
+        with mcp_scope(state["graph_state"].access, state["graph_state"].machine_id):
+            graph_state = doc_agent_node(
+                state["graph_state"],
+                state["context"].manual,
+                state["context"].telemetry,
+                self.tools,
+            )
         return {"graph_state": graph_state}
 
     def _telemetry_agent(self, state: WorkflowState) -> dict:
-        graph_state = telemetry_agent_node(
-            state["graph_state"],
-            state["context"].telemetry,
-            self.tools,
-        )
+        with mcp_scope(state["graph_state"].access, state["graph_state"].machine_id):
+            graph_state = telemetry_agent_node(
+                state["graph_state"],
+                state["context"].telemetry,
+                self.tools,
+            )
         return {"graph_state": graph_state}
 
     def _troubleshooting_agent(self, state: WorkflowState) -> dict:
@@ -460,17 +464,18 @@ class Orchestrator:
         ):
             try:
                 client = self.tools.alarm_lookup.mcp_client
-                rows = (
-                    client.call_tool(
-                        "telemetry.history",
-                        {
-                            "machineId": graph_state.machine_id,
-                            "limit": 1440,
-                        },
+                with mcp_scope(graph_state.access, graph_state.machine_id):
+                    rows = (
+                        client.call_tool(
+                            "telemetry.history",
+                            {
+                                "machineId": graph_state.machine_id,
+                                "limit": 1440,
+                            },
+                        )
+                        if client
+                        else []
                     )
-                    if client
-                    else []
-                )
                 directory = _manuals_dir(get_settings()).resolve()
                 name = Path(unquote(urlparse(context.manual.url).path)).name
                 path = (directory / name).resolve()

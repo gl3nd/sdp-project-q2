@@ -69,6 +69,7 @@ import {
   operationsReadiness,
 } from './operations.js'
 import { createRateLimiter } from './rate-limit.js'
+import { requireServiceTokens, serviceAuthorization, setTelemetryPrincipal } from './service-tokens.js'
 
 const port = Number(process.env.PORT ?? 8080)
 const corsOrigin = process.env.CORS_ORIGIN ?? 'http://localhost:5173'
@@ -109,6 +110,9 @@ const manualsDir = path.resolve(
   process.env.MANUALS_DIR ?? path.resolve(__dirname, '..', '..', 'requirements', 'manuals'),
 )
 const authConfig = buildAuthConfig()
+if (requireServiceTokens() && authConfig.mode !== 'oidc') {
+  throw new Error('OIDC is required when production service tokens are enabled.')
+}
 const hstsEnabled = ['1', 'true', 'yes', 'on'].includes(String(process.env.GATEWAY_HSTS ?? '').toLowerCase())
 const manualFrameAncestors = buildManualFrameAncestors(
   process.env.MANUAL_FRAME_ANCESTORS,
@@ -1240,6 +1244,15 @@ async function streamChatRequest(request, req, res) {
 }
 
 function aiHeaders(req, requestId, extra = {}) {
+  const authorization = serviceAuthorization('arol-ai', req.authContext)
+  if (authorization.Authorization) {
+    return {
+      ...extra,
+      ...authorization,
+      'X-Request-Id': requestId,
+      ...(req.idempotencyKey ? { 'Idempotency-Key': req.idempotencyKey } : {}),
+    }
+  }
   const headers = {
     ...extra,
     'X-Request-Id': requestId,
@@ -1495,6 +1508,7 @@ async function route(req, res) {
   }
 
   req.authContext = await authorizeRequest(req, url)
+  setTelemetryPrincipal(req.authContext)
   const isDemoLogin = req.method === 'POST' && url.pathname === '/api/v1/auth/demo/login'
   if (!isDemoLogin) {
     requireCsrfForCookieAuth(req, authConfig)
@@ -1853,6 +1867,15 @@ async function route(req, res) {
   const ordersMatch = url.pathname.match(/^\/api\/v1\/machines\/([^/]+)\/orders$/)
   if (req.method === 'GET' && ordersMatch) {
     const machine = await authorizeMachineAccess(req, ordersMatch[1], DOMAIN.COMMERCIAL)
+    if (process.env.ROUTING_MODE === 'workflow' || requireServiceTokens()) {
+      const orders = await getAiJson(
+        `/api/v1/machines/${encodeURIComponent(machine.machineId)}/orders`,
+        req,
+        String(res.getHeader('X-Request-Id')),
+      )
+      sendJson(res, 200, orders)
+      return
+    }
     sendJson(res, 200, await listOrders(machine.companyId, machine.machineId))
     return
   }

@@ -115,6 +115,7 @@ def build_business_connector(settings: Settings) -> BusinessConnector:
             McpClient(
                 HttpMcpTransport(
                     settings.business_mcp_url,
+                    audience="business-mcp",
                     shared_secret=settings.mcp_shared_secret,
                 ),
                 client_name="arol-ai-business-agent",

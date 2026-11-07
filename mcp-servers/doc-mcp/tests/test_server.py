@@ -6,7 +6,7 @@ import unittest
 from http.server import ThreadingHTTPServer
 
 import server as doc_server
-from server import DocumentMcpHandler, MCP_PROTOCOL_VERSION, dispatch_mcp
+from server import MCP_PROTOCOL_VERSION, DocumentMcpHandler, dispatch_mcp
 
 
 class DocumentMcpServerTest(unittest.TestCase):

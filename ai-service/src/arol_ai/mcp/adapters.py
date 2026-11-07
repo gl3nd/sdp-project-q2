@@ -35,6 +35,7 @@ def build_manual_mcp_client(
         return McpClient(
             HttpMcpTransport(
                 settings.doc_mcp_url,
+                audience="doc-mcp",
                 shared_secret=settings.mcp_shared_secret,
             ),
             client_name="arol-ai-manual-agent",

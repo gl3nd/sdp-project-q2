@@ -5,6 +5,7 @@ from fastapi import HTTPException, Request
 
 from arol_ai.access import ANONYMOUS, AccessContext, check_tenancy
 from arol_ai.config import Settings
+from arol_ai.service_tokens import service_key, tokens_required, verify_service_token
 
 
 @dataclass(frozen=True)
@@ -14,13 +15,31 @@ class InternalAuthContext:
     machine_ids: frozenset[str]
     request_id: str | None
     access: AccessContext = ANONYMOUS
+    restrict_machines: bool = False
 
     @property
     def has_machine_restriction(self) -> bool:
-        return len(self.machine_ids) > 0
+        return self.restrict_machines or bool(self.machine_ids)
 
 
 def require_internal_auth(request: Request, settings: Settings) -> InternalAuthContext:
+    if tokens_required() or service_key("arol-ai"):
+        claims = verify_service_token(request.headers, "arol-ai", ("arol-gateway",))
+        if claims is None:
+            raise HTTPException(status_code=401, detail="AI service internal auth failed.")
+        return InternalAuthContext(
+            subject=claims["sub"],
+            roles=tuple(claims.get("roles") or ()),
+            machine_ids=frozenset(claims.get("machines") or ()),
+            request_id=request.headers.get("x-request-id"),
+            restrict_machines=claims.get("machines") is not None,
+            access=AccessContext(
+                user_id=claims.get("user") or claims["sub"],
+                company_id=claims.get("company"),
+                visibility=claims.get("visibility"),
+                is_staff=claims.get("staff") is True,
+            ),
+        )
     configured_secrets = configured_internal_secrets(settings)
     presented_secret = request.headers.get("x-arol-internal-secret", "")
 

@@ -19,6 +19,10 @@ services:
     build:
       context: ../gateway-service
     environment:
+      AROL_REQUIRE_SERVICE_TOKENS: ${AROL_REQUIRE_SERVICE_TOKENS:-0}
+      AI_SERVICE_TOKEN_KEY: ${AI_SERVICE_TOKEN_KEY:-}
+      TELEMETRY_MCP_TOKEN_KEY: ${TELEMETRY_MCP_TOKEN_KEY:-}
+      ROUTING_MODE: ${ROUTING_MODE:-workflow}
       PORT: 8080
       NODE_OPTIONS: --experimental-sqlite
       AI_SERVICE_URL: http://ai-service:8000
@@ -75,7 +79,7 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - ../requirements/manuals:/manuals:ro
-      - ../data:/dataset:ro
+      - ${FLEET_DATA_DIR:-../data}:/dataset:ro
       - gateway-operations:/operations
     depends_on:
       ai-service:
@@ -93,6 +97,18 @@ services:
     build:
       context: ../ai-service
     environment:
+      AROL_REQUIRE_SERVICE_TOKENS: ${AROL_REQUIRE_SERVICE_TOKENS:-0}
+      AI_SERVICE_TOKEN_KEY: ${AI_SERVICE_TOKEN_KEY:-}
+      BUSINESS_MCP_TOKEN_KEY: ${BUSINESS_MCP_TOKEN_KEY:-}
+      DOC_MCP_TOKEN_KEY: ${DOC_MCP_TOKEN_KEY:-}
+      TELEMETRY_MCP_TOKEN_KEY: ${TELEMETRY_MCP_TOKEN_KEY:-}
+      SESSION_DATABASE_URL: ${SESSION_DATABASE_URL:-}
+      ROUTING_URL: ${ROUTING_URL:-}
+      ROUTING_MODE: ${ROUTING_MODE:-workflow}
+      ROUTING_PROVIDER: ${ROUTING_PROVIDER:-ollama}
+      ROUTING_MODEL: ${ROUTING_MODEL:-qwen3.5:4b-q4_K_M}
+      ROUTING_TIMEOUT_SECONDS: ${ROUTING_TIMEOUT_SECONDS:-1.5}
+      ROUTING_THRESHOLD: ${ROUTING_THRESHOLD:-0.8}
       MANUALS_DIR: /manuals
       MANUALS_MANIFEST_PATH: /dataset/manuals-manifest.json
       DATASET_DB_PATH: /dataset/arol_q2.sqlite
@@ -107,7 +123,7 @@ services:
       SESSION_TTL_SECONDS: 28800
       AI_SERVICE_SHARED_SECRET: ${AI_SERVICE_SHARED_SECRET:-local-only-change-me}
       AI_SERVICE_SHARED_SECRETS: ${AI_SERVICE_SHARED_SECRETS:-}
-      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_PROVIDER: ${LLM_PROVIDER:-deterministic}
       OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-qwen2.5:3b-instruct}
       AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
       AZURE_OPENAI_DEPLOYMENT: ${AZURE_OPENAI_DEPLOYMENT:-}
@@ -122,7 +138,7 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - ../requirements/manuals:/manuals:ro
-      - ../data:/dataset:ro
+      - ${FLEET_DATA_DIR:-../data}:/dataset:ro
     depends_on:
       telemetry-mcp:
         condition: service_healthy
@@ -170,7 +186,7 @@ services:
       DOC_COLLECTION: manual_chunks
     volumes:
       - ../requirements/manuals:/manuals:ro
-      - ../data:/dataset:ro
+      - ${FLEET_DATA_DIR:-../data}:/dataset:ro
     depends_on:
       qdrant-ready:
         condition: service_completed_successfully
@@ -181,7 +197,11 @@ services:
   telemetry-mcp:
     build:
       context: ../mcp-servers/telemetry-mcp
+      additional_contexts:
+        auth: ../ai-service/src
     environment:
+      AROL_REQUIRE_SERVICE_TOKENS: ${AROL_REQUIRE_SERVICE_TOKENS:-0}
+      TELEMETRY_MCP_TOKEN_KEY: ${TELEMETRY_MCP_TOKEN_KEY:-}
       PORT: 8090
       MCP_SHARED_SECRET: ${MCP_SHARED_SECRET:-local-mcp-only-change-me}
       DATASET_DB_PATH: /dataset/arol_q2.sqlite
@@ -189,9 +209,9 @@ services:
     ports:
       - "127.0.0.1:8090:8090"
     volumes:
-      - ../data:/dataset:ro
+      - ${FLEET_DATA_DIR:-../data}:/dataset:ro
     healthcheck:
-      test: ["CMD", "python", "-c", "import os, urllib.request; request = urllib.request.Request('http://127.0.0.1:8090/ready', headers={'X-Arol-Mcp-Secret': os.environ['MCP_SHARED_SECRET']}); urllib.request.urlopen(request, timeout=2).read()"]
+      test: ["CMD", "python", "-c", "import urllib.request; from arol_ai.service_tokens import mcp_probe_headers; request = urllib.request.Request('http://127.0.0.1:8090/ready', headers=mcp_probe_headers('telemetry-mcp')); urllib.request.urlopen(request, timeout=2).read()"]
       interval: 10s
       timeout: 3s
       retries: 6
@@ -199,7 +219,11 @@ services:
   business-mcp:
     build:
       context: ../mcp-servers/business-mcp
+      additional_contexts:
+        auth: ../ai-service/src
     environment:
+      AROL_REQUIRE_SERVICE_TOKENS: ${AROL_REQUIRE_SERVICE_TOKENS:-0}
+      BUSINESS_MCP_TOKEN_KEY: ${BUSINESS_MCP_TOKEN_KEY:-}
       PORT: 8091
       MCP_SHARED_SECRET: ${MCP_SHARED_SECRET:-local-mcp-only-change-me}
       DATASET_DB_PATH: /dataset/arol_q2.sqlite
@@ -207,9 +231,9 @@ services:
     ports:
       - "127.0.0.1:8091:8091"
     volumes:
-      - ../data:/dataset:ro
+      - ${FLEET_DATA_DIR:-../data}:/dataset:ro
     healthcheck:
-      test: ["CMD", "python", "-c", "import os, urllib.request; request = urllib.request.Request('http://127.0.0.1:8091/ready', headers={'X-Arol-Mcp-Secret': os.environ['MCP_SHARED_SECRET']}); urllib.request.urlopen(request, timeout=2).read()"]
+      test: ["CMD", "python", "-c", "import urllib.request; from arol_ai.service_tokens import mcp_probe_headers; request = urllib.request.Request('http://127.0.0.1:8091/ready', headers=mcp_probe_headers('business-mcp')); urllib.request.urlopen(request, timeout=2).read()"]
       interval: 10s
       timeout: 3s
       retries: 6
@@ -217,7 +241,11 @@ services:
   doc-mcp:
     build:
       context: ../mcp-servers/doc-mcp
+      additional_contexts:
+        auth: ../ai-service/src
     environment:
+      AROL_REQUIRE_SERVICE_TOKENS: ${AROL_REQUIRE_SERVICE_TOKENS:-0}
+      DOC_MCP_TOKEN_KEY: ${DOC_MCP_TOKEN_KEY:-}
       PORT: 8092
       MCP_SHARED_SECRET: ${MCP_SHARED_SECRET:-local-mcp-only-change-me}
       QDRANT_URL: http://qdrant:6333
@@ -232,7 +260,7 @@ services:
       ollama-pull:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "python", "-c", "import os, urllib.request; request = urllib.request.Request('http://127.0.0.1:8092/ready', headers={'X-Arol-Mcp-Secret': os.environ['MCP_SHARED_SECRET']}); urllib.request.urlopen(request, timeout=2).read()"]
+      test: ["CMD", "python", "-c", "import urllib.request; from arol_ai.service_tokens import mcp_probe_headers; request = urllib.request.Request('http://127.0.0.1:8092/ready', headers=mcp_probe_headers('doc-mcp')); urllib.request.urlopen(request, timeout=2).read()"]
       interval: 10s
       timeout: 3s
       retries: 6
@@ -257,7 +285,7 @@ services:
         condition: service_started
 
   ollama:
-    image: ollama/ollama@sha256:d00473cb58f0082c07cd6ed0d326a8a86f443ab69c51f8fc2b1a41687d45c661
+    image: ollama/ollama:0.40.18@sha256:1cabd20e1762a7a8444bf4a7110b346d923cd77ab6c97c984434140638c913ec
     ports:
       - "127.0.0.1:11434:11434"
     volumes:
@@ -269,10 +297,13 @@ services:
       retries: 12
 
   ollama-pull:
-    image: ollama/ollama@sha256:d00473cb58f0082c07cd6ed0d326a8a86f443ab69c51f8fc2b1a41687d45c661
+    image: ollama/ollama:0.40.18@sha256:1cabd20e1762a7a8444bf4a7110b346d923cd77ab6c97c984434140638c913ec
     environment:
+      ROUTING_MODE: ${ROUTING_MODE:-workflow}
+      ROUTING_MODEL: ${ROUTING_MODEL:-qwen3.5:4b-q4_K_M}
+      ROUTING_URL: ${ROUTING_URL:-}
       OLLAMA_HOST: http://ollama:11434
-      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_PROVIDER: ${LLM_PROVIDER:-deterministic}
       OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-nomic-embed-text}
       OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-qwen2.5:3b-instruct}
     entrypoint: ["/bin/sh", "-c"]
@@ -294,6 +325,9 @@ services:
           return 1
         }
         pull "$${OLLAMA_EMBED_MODEL}"
+        if [ -z "$${ROUTING_URL}" ] && { [ "$${ROUTING_MODE}" = "workflow" ] || [ "$${ROUTING_MODE}" = "shadow" ]; }; then
+          pull "$${ROUTING_MODEL}"
+        fi
         if [ "$${LLM_PROVIDER}" = "ollama" ]; then
           pull "$${OLLAMA_CHAT_MODEL}"
         fi

@@ -34,6 +34,7 @@ def build_tool_registry() -> ToolRegistry:
         McpClient(
             HttpMcpTransport(
                 settings.telemetry_service_url,
+                audience="telemetry-mcp",
                 shared_secret=settings.mcp_shared_secret,
             ),
             client_name="arol-ai-alarm-agent",

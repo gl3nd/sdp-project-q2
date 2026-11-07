@@ -11,6 +11,9 @@ RUN addgroup --system --gid 10001 arol \
 
 COPY --chown=arol:arol queries.py server.py ./
 
+COPY --from=auth --chown=arol:arol arol_ai/service_tokens.py ./arol_ai/service_tokens.py
+RUN pip install --no-cache-dir pyjwt==2.13.0
+
 USER 10001:10001
 
 EXPOSE 8091
