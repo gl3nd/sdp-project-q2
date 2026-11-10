@@ -1,5 +1,6 @@
 import json
 import logging
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 from time import perf_counter
@@ -60,7 +61,14 @@ from arol_ai.tools.base import ToolCallRecord
 from arol_ai.tools.registry import ToolRegistry, build_tool_registry
 from arol_ai.workflows.executor import WorkflowExecutor
 from arol_ai.workflows.operations import SPECS, RoutePlan
-from arol_ai.workflows.planner import DecisionPlanner, OllamaPlanner, Planner, PlannerUnavailable
+from arol_ai.workflows.planner import (
+    WARM_UP_MESSAGE,
+    DecisionPlanner,
+    OllamaPlanner,
+    Planner,
+    PlannerUnavailable,
+    model_loaded,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -133,6 +141,41 @@ class Orchestrator:
             self.planner = build_operation_planner(settings)
         self.checkpointer = checkpointer or _build_checkpointer()
         self.graph = self._build_graph()
+        self._planner_warm = False
+        self._warming = threading.Lock()
+
+    def warm_planner(self) -> bool:
+        """Load the planner model with one throwaway request."""
+        if self.planner is None:
+            return False
+        if not self._warming.acquire(blocking=False):
+            return self._planner_warm
+        try:
+            self.planner.plan(WARM_UP_MESSAGE)
+            self._planner_warm = True
+        except PlannerUnavailable:
+            self._planner_warm = False
+        finally:
+            self._warming.release()
+        return self._planner_warm
+
+    def planner_readiness(self) -> dict:
+        """Readiness of chat routing. Only ``workflow`` mode depends on it."""
+        if self.planner is None:
+            return {"status": "ready", "mode": self.routing_mode, "required": False}
+        base_url = getattr(self.planner, "base_url", None)
+        loaded = model_loaded(base_url, self.planner.name) if base_url else None
+        if loaded is None:
+            loaded = self._planner_warm
+        if not loaded:
+            self._planner_warm = False
+            threading.Thread(target=self.warm_planner, daemon=True).start()
+        return {
+            "status": "ready" if loaded else "unavailable",
+            "mode": self.routing_mode,
+            "planner": self.planner.name,
+            "required": self.routing_mode == "workflow",
+        }
 
     def complete_chat(self, request: dict) -> dict:
         state = self._run_graph(request)
@@ -381,6 +424,7 @@ class Orchestrator:
         started = perf_counter()
         try:
             plan = self.planner.plan(state.operator_context, recent_turns[-2:])
+            self._planner_warm = True
         except PlannerUnavailable:
             plan = RoutePlan(outcome="unavailable")
         elapsed = (perf_counter() - started) * 1000
@@ -564,6 +608,14 @@ def stream_chat_events(request: dict) -> Iterator[tuple[str, dict]]:
 
 def sse_event(event: str, payload: dict) -> str:
     return _sse_event(event, payload)
+
+
+def warm_planner() -> bool:
+    return _DEFAULT_ORCHESTRATOR.warm_planner()
+
+
+def planner_readiness() -> dict:
+    return _DEFAULT_ORCHESTRATOR.planner_readiness()
 
 
 def graph_definition(*, session_persistence: str = "in-memory") -> dict:

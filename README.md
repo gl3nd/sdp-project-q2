@@ -55,6 +55,10 @@ retention periods) is fixed in `infrastructure/docker-compose.yml`, and
 | `OLLAMA_CHAT_MODEL` | `qwen2.5:3b-instruct` | Chat model for `ollama`. |
 | `AZURE_OPENAI_ENDPOINT`, `_DEPLOYMENT`, `_API_KEY`, `_API_VERSION` | empty; version `2024-10-21` | Required for `azure_openai`. |
 | `OLLAMA_EMBED_MODEL` | `nomic-embed-text` | Embedding model for manual search; changing it needs a re-index. |
+| `ROUTING_MODE` | `shadow` | `legacy`: keyword routing. `shadow`: keyword routing answers while the planner's plan is logged for comparison. `workflow`: the planner routes chat; readiness waits for its model. `typed-only`: no chat routing, typed views only. Keep `shadow` until the release gates in `docs/plans/workflow-routing.md` pass. |
+| `ROUTING_PROVIDER`, `ROUTING_MODEL`, `ROUTING_URL` | `ollama`, `qwen3.5:4b-q4_K_M`, the Ollama URL | Planner adapter, model and endpoint. `decision` uses the `/v1/systemone` decision API. |
+| `ROUTING_TIMEOUT_SECONDS` | `1.5` | Planner timeout. A timeout answers with *routing unavailable*; typed views are unaffected. |
+| `OLLAMA_NUM_PARALLEL` | `5` | Concurrent requests per loaded model. Fewer slots make planner requests queue. |
 | `DOC_INGEST_RESET` | `0` | `1` rebuilds the manual index on the next start; set it back to `0` afterwards. |
 | `PLATFORM_TODAY` | `2026-08-05` | The date treated as today. The dataset ends on 2026-08-04, so overdue work and quote expiry are judged against this date. |
 | `GATEWAY_AUTH_MODE` | `demo` | `demo`: choose a user. `oidc`: sign-in through an OpenID Connect provider such as Keycloak. `off`: no sign-in at all; for tests only. |

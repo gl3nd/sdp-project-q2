@@ -22,7 +22,7 @@ services:
       AROL_REQUIRE_SERVICE_TOKENS: ${AROL_REQUIRE_SERVICE_TOKENS:-0}
       AI_SERVICE_TOKEN_KEY: ${AI_SERVICE_TOKEN_KEY:-}
       TELEMETRY_MCP_TOKEN_KEY: ${TELEMETRY_MCP_TOKEN_KEY:-}
-      ROUTING_MODE: ${ROUTING_MODE:-workflow}
+      ROUTING_MODE: ${ROUTING_MODE:-shadow}
       PORT: 8080
       NODE_OPTIONS: --experimental-sqlite
       AI_SERVICE_URL: http://ai-service:8000
@@ -104,7 +104,7 @@ services:
       TELEMETRY_MCP_TOKEN_KEY: ${TELEMETRY_MCP_TOKEN_KEY:-}
       SESSION_DATABASE_URL: ${SESSION_DATABASE_URL:-}
       ROUTING_URL: ${ROUTING_URL:-}
-      ROUTING_MODE: ${ROUTING_MODE:-workflow}
+      ROUTING_MODE: ${ROUTING_MODE:-shadow}
       ROUTING_PROVIDER: ${ROUTING_PROVIDER:-ollama}
       ROUTING_MODEL: ${ROUTING_MODEL:-qwen3.5:4b-q4_K_M}
       ROUTING_TIMEOUT_SECONDS: ${ROUTING_TIMEOUT_SECONDS:-1.5}
@@ -286,6 +286,10 @@ services:
 
   ollama:
     image: ollama/ollama:0.40.18@sha256:1cabd20e1762a7a8444bf4a7110b346d923cd77ab6c97c984434140638c913ec
+    environment:
+      # Five concurrent planner requests are the latency gate; with fewer slots
+      # requests queue behind each other.
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-5}
     ports:
       - "127.0.0.1:11434:11434"
     volumes:
@@ -299,7 +303,7 @@ services:
   ollama-pull:
     image: ollama/ollama:0.40.18@sha256:1cabd20e1762a7a8444bf4a7110b346d923cd77ab6c97c984434140638c913ec
     environment:
-      ROUTING_MODE: ${ROUTING_MODE:-workflow}
+      ROUTING_MODE: ${ROUTING_MODE:-shadow}
       ROUTING_MODEL: ${ROUTING_MODEL:-qwen3.5:4b-q4_K_M}
       ROUTING_URL: ${ROUTING_URL:-}
       OLLAMA_HOST: http://ollama:11434

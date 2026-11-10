@@ -1,7 +1,9 @@
 import json
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
+from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -36,9 +38,11 @@ from arol_ai.data.manifest_repository import ManifestMachineRepository
 from arol_ai.graph.orchestrator import (
     complete_chat,
     graph_definition,
+    planner_readiness,
     response_to_sse_events,
     sse_event,
     stream_chat_events,
+    warm_planner,
 )
 from arol_ai.llm.providers import LLMProviderError, provider_readiness
 from arol_ai.observability import metrics, reset_request_id, set_request_id, timed
@@ -53,7 +57,15 @@ from arol_ai.sessions import (
 from arol_ai.tools.registry import list_tool_capabilities
 from arol_ai.workflows.escalation import EscalationDraftBuilder
 
-app = FastAPI(title="AROL Q2 AI Service", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Warm the planner without holding up startup; /ready reports it loaded.
+    threading.Thread(target=warm_planner, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="AROL Q2 AI Service", version="0.1.0", lifespan=lifespan)
 MAX_ORCHESTRATOR_HISTORY_MESSAGES = 24
 MAX_ORCHESTRATOR_HISTORY_CHARS = 32_000
 SAFE_IDENTIFIER_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
@@ -314,9 +326,12 @@ def ready() -> dict:
         future.cancel()
     executor.shutdown(wait=False, cancel_futures=True)
     dependencies["llmProvider"] = provider_readiness(settings, timeout_seconds=0.75)
+    dependencies["planner"] = planner_readiness()
 
+    # Shadow-mode routing is observed, not served, so it does not gate readiness.
     unavailable = [
-        name for name, dependency in dependencies.items() if dependency["status"] != "ready"
+        name for name, dependency in dependencies.items()
+        if dependency["status"] != "ready" and dependency.get("required", True)
     ]
     if unavailable:
         raise HTTPException(

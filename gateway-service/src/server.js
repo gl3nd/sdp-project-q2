@@ -118,6 +118,9 @@ const manualFrameAncestors = buildManualFrameAncestors(
   process.env.MANUAL_FRAME_ANCESTORS,
   corsOrigin,
 )
+// Typed machine views read through the AI service's workflow executor in every
+// mode that has one, so chat and direct views share the same access boundary.
+const TYPED_VIEW_ROUTING_MODES = new Set(['workflow', 'shadow', 'typed-only'])
 const rateLimitWindowMs = Number(process.env.RATE_LIMIT_WINDOW_MS ?? 60000)
 const rateLimitMax = Number(process.env.RATE_LIMIT_MAX ?? 120)
 const rateLimiter = createRateLimiter({
@@ -1867,7 +1870,7 @@ async function route(req, res) {
   const ordersMatch = url.pathname.match(/^\/api\/v1\/machines\/([^/]+)\/orders$/)
   if (req.method === 'GET' && ordersMatch) {
     const machine = await authorizeMachineAccess(req, ordersMatch[1], DOMAIN.COMMERCIAL)
-    if (process.env.ROUTING_MODE === 'workflow' || requireServiceTokens()) {
+    if (TYPED_VIEW_ROUTING_MODES.has(process.env.ROUTING_MODE) || requireServiceTokens()) {
       const orders = await getAiJson(
         `/api/v1/machines/${encodeURIComponent(machine.machineId)}/orders`,
         req,

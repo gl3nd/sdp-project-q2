@@ -4,7 +4,7 @@ import json
 import re
 from collections.abc import Sequence
 from typing import Protocol
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from pydantic import ValidationError
@@ -37,6 +37,36 @@ class Planner(Protocol):
 
 class PlannerUnavailable(RuntimeError):
     pass
+
+
+#: Keep planner weights resident. Ollama otherwise unloads a model after five
+#: idle minutes, and reloading it takes longer than the routing timeout, so the
+#: first turn after a quiet spell would be reported as routing unavailable.
+KEEP_ALIVE = -1
+WARM_UP_MESSAGE = "Show the latest telemetry status."
+
+
+def model_loaded(base_url: str, model: str, timeout: float = 0.5) -> bool | None:
+    """Whether an Ollama server holds ``model`` in memory.
+
+    ``None`` means the server does not expose ``/api/ps`` - a non-Ollama
+    runtime - so the caller has to rely on its own warm-up record instead.
+    """
+    request = Request(base_url.rstrip("/") + "/api/ps", headers={"Accept": "application/json"})
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            data = json.loads(response.read(131_073))
+    except HTTPError as exc:
+        return None if exc.code == 404 else False
+    except (OSError, URLError, ValueError):
+        return False
+    models = data.get("models") if isinstance(data, dict) else None
+    if not isinstance(models, list):
+        return None
+    return any(
+        isinstance(item, dict) and model in {item.get("name"), item.get("model")}
+        for item in models
+    )
 
 
 def _post(base_url: str, path: str, payload: dict, timeout: float) -> dict:
@@ -89,6 +119,7 @@ class OllamaPlanner:
                 "model": self.name,
                 "stream": False,
                 "think": False,
+                "keep_alive": KEEP_ALIVE,
                 "format": RoutePlan.model_json_schema(),
                 "options": {"temperature": 0, "num_ctx": 4096, "num_predict": 256},
                 "messages": [
@@ -140,6 +171,7 @@ class DecisionPlanner:
                 "model": self.name,
                 "state": _bounded_input(message, recent_turns),
                 "questions": questions,
+                "keep_alive": KEEP_ALIVE,
             },
             self.timeout,
         )
