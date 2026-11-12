@@ -83,3 +83,73 @@ def test_model_loaded_reads_ollama_process_list(monkeypatch):
     monkeypatch.setattr(planner_module, "urlopen", lambda *_, **__: Response())
     assert planner_module.model_loaded("http://ollama", "qwen3.5:4b-q4_K_M") is True
     assert planner_module.model_loaded("http://ollama", "kev:4b-q4_K_M") is False
+
+
+def _ollama_returning(monkeypatch, content):
+    monkeypatch.setattr(
+        planner_module, "_post", lambda *_: {"message": {"content": content}},
+    )
+    return OllamaPlanner("http://ollama", "qwen", 1.0)
+
+
+def test_model_schema_has_no_unavailable_outcome_and_one_variant_per_operation():
+    from arol_ai.workflows.operations import SPECS, planner_schema
+
+    schema = planner_schema()
+    assert "unavailable" not in schema["properties"]["outcome"]["enum"]
+    assert "version" not in schema["properties"]
+    variants = schema["properties"]["operations"]["items"]["anyOf"]
+    assert len(variants) == len(SPECS)
+    telemetry = schema["$defs"]["GetTelemetry"]
+    assert set(telemetry["properties"]) == {"name"}
+    assert telemetry["additionalProperties"] is False
+
+
+def test_inapplicable_argument_is_dropped_not_an_outage(monkeypatch):
+    planner = _ollama_returning(
+        monkeypatch, '{"outcome":"execute","operations":[{"name":"get_telemetry","limit":3}]}'
+    )
+    plan = planner.plan("Show telemetry")
+    assert plan.outcome == "execute"
+    assert plan.planner_status == "repaired"
+    assert plan.operations[0].limit is None
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        '{"outcome":"execute","operations":[{"name":"explain_alarm"}]}',
+        '{"outcome":"execute","operations":[{"name":"delete_orders"}]}',
+        '{"outcome":"clarify","operations":[{"name":"get_telemetry"}]}',
+        '{"outcome":"execute","operat',
+    ],
+)
+def test_invalid_plan_asks_for_clarification(monkeypatch, content):
+    plan = _ollama_returning(monkeypatch, content).plan("What does that alarm mean?")
+    assert (plan.outcome, plan.planner_status) == ("clarify", "invalid")
+
+
+def test_missing_content_is_still_an_outage(monkeypatch):
+    monkeypatch.setattr(planner_module, "_post", lambda *_: {"error": "model not found"})
+    with pytest.raises(PlannerUnavailable):
+        OllamaPlanner("http://ollama", "qwen", 1.0).plan("Show telemetry")
+
+
+def test_invalid_plan_is_answered_as_clarification_not_unavailability():
+    class Invalid:
+        name = "scripted"
+        base_url = None
+
+        def plan(self, message, recent_turns=()):
+            from arol_ai.workflows.operations import RoutePlan
+
+            return RoutePlan(outcome="clarify", planner_status="invalid")
+
+    from arol_ai.access import AccessContext
+
+    response = Orchestrator(planner=Invalid()).complete_chat({
+        "sessionId": "invalid", "machineId": "MCH-0004", "message": "Show me that",
+        "access": AccessContext(company_id="CMP-003", visibility="full"),
+    })
+    assert "temporarily unavailable" not in response["message"]["content"]
+    assert response["intents"] == ["clarification"]

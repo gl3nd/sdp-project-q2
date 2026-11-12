@@ -429,11 +429,16 @@ class Orchestrator:
             plan = RoutePlan(outcome="unavailable")
         elapsed = (perf_counter() - started) * 1000
         metrics.observe("arol_routing_ms", elapsed, {"mode": self.routing_mode})
+        # Outages and invalid plans are different failures with different fixes:
+        # one is the runtime, the other is the model. They are counted apart.
+        status = "unavailable" if plan.outcome == "unavailable" else plan.planner_status
+        metrics.increment("arol_routing_plans_total", {"mode": self.routing_mode, "status": status})
         logger.info(
             "workflow_plan",
             extra={
                 "planner": self.planner.name,
                 "plan_version": plan.version,
+                "planner_status": status,
                 "operations": [item.name for item in plan.unique_operations()],
                 "outcome": plan.outcome,
                 "routing_ms": elapsed,

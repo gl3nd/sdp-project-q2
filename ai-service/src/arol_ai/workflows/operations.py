@@ -1,9 +1,18 @@
 """The application contract for model-generated and typed requests."""
 
+import json
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal, Union
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictInt,
+    ValidationError,
+    create_model,
+    model_validator,
+)
 
 from arol_ai.access import Domain
 
@@ -113,6 +122,10 @@ class RoutePlan(BaseModel):
     version: Literal[1] = 1
     outcome: Literal["execute", "clarify", "unsupported", "conversation", "unavailable"]
     operations: tuple[OperationRequest, ...] = Field(default=(), max_length=len(SPECS))
+    #: How the planner's raw output became this plan: as returned, with
+    #: inapplicable arguments dropped, or replaced by a clarification because it
+    #: broke the contract. Recorded so invalid plans are never counted as outages.
+    planner_status: Literal["ok", "repaired", "invalid"] = "ok"
 
     @model_validator(mode="after")
     def check_outcome(self) -> "RoutePlan":
@@ -126,3 +139,101 @@ class RoutePlan(BaseModel):
 
 def operation_plan(*operations: OperationRequest) -> RoutePlan:
     return RoutePlan(outcome="execute", operations=operations)
+
+
+#: The arguments each operation accepts. Everything else is inapplicable.
+OPERATION_FIELDS: dict[str, dict[str, tuple[Any, Any]]] = {name: {} for name in SPECS}
+OPERATION_FIELDS["explain_alarm"] = {"alarm_code": (str, Field(pattern=r"^AL[0-9]{3}$"))}
+OPERATION_FIELDS["diagnose_alarms"] = {
+    "alarm_code": (str | None, Field(default=None, pattern=r"^AL[0-9]{3}$")),
+}
+for _name in ("list_orders", "list_open_orders", "list_quotes"):
+    OPERATION_FIELDS[_name] = {"limit": (int | None, Field(default=None, ge=1, le=25))}
+OPERATION_FIELDS["list_service_history"] = {
+    "limit": (int | None, Field(default=None, ge=1, le=25)),
+    "service_status": (Literal["open", "completed"] | None, None),
+}
+
+
+def _model_operation(name: str) -> type[BaseModel]:
+    return create_model(
+        "".join(part.title() for part in name.split("_")),
+        __config__=ConfigDict(extra="forbid"),
+        name=(Literal[name], ...),
+        **OPERATION_FIELDS[name],
+    )
+
+
+_MODEL_OPERATIONS = tuple(_model_operation(name) for name in SPECS)
+
+
+class PlannerOutput(BaseModel):
+    """What the model is allowed to say. Narrower than :class:`RoutePlan`.
+
+    There is no ``unavailable`` outcome and no version: those are the
+    application's to decide. Each operation is its own variant listing only
+    its own arguments, so a schema-constrained decoder cannot attach a limit
+    to a telemetry read in the first place.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    outcome: Literal["execute", "clarify", "unsupported", "conversation"]
+    operations: list[Union[_MODEL_OPERATIONS]] = Field(  # noqa: UP007 - a runtime tuple of variants
+        default_factory=list, max_length=len(SPECS)
+    )
+
+
+def planner_schema() -> dict:
+    return PlannerOutput.model_json_schema()
+
+
+def plan_from_model_output(raw: str | dict) -> RoutePlan:
+    """Turn model output into a plan, repairing what can be repaired.
+
+    Inapplicable arguments are dropped when the rest of the plan still holds.
+    Anything else that breaks the contract - an unknown operation, a missing
+    alarm code, operations on a non-execute outcome, text that is not JSON -
+    becomes a clarification marked ``invalid``. Never an outage.
+    """
+    try:
+        data = json.loads(raw) if isinstance(raw, str) else raw
+    except ValueError:
+        return RoutePlan(outcome="clarify", planner_status="invalid")
+    try:
+        return _route_plan(PlannerOutput.model_validate(data), "ok")
+    except ValidationError:
+        pass
+    repaired = _drop_inapplicable(data)
+    if repaired is not None:
+        try:
+            return _route_plan(PlannerOutput.model_validate(repaired), "repaired")
+        except ValidationError:
+            pass
+    return RoutePlan(outcome="clarify", planner_status="invalid")
+
+
+def _route_plan(output: PlannerOutput, status: str) -> RoutePlan:
+    try:
+        return RoutePlan(
+            outcome=output.outcome,
+            operations=tuple(
+                OperationRequest(**item.model_dump(exclude_none=True))
+                for item in output.operations
+            ),
+            planner_status=status,
+        )
+    except ValidationError:
+        return RoutePlan(outcome="clarify", planner_status="invalid")
+
+
+def _drop_inapplicable(data: Any) -> dict | None:
+    if not isinstance(data, dict) or not isinstance(data.get("operations", []), list):
+        return None
+    operations = []
+    for item in data.get("operations", []):
+        if not isinstance(item, dict) or item.get("name") not in SPECS:
+            return None
+        allowed = {"name", *OPERATION_FIELDS[item["name"]]}
+        operations.append({key: value for key, value in item.items() if key in allowed})
+    return {"outcome": data.get("outcome"), "operations": operations}
