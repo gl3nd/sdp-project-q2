@@ -59,8 +59,8 @@ from arol_ai.rag.ingestion import _manuals_dir
 from arol_ai.service_tokens import mcp_scope
 from arol_ai.tools.base import ToolCallRecord
 from arol_ai.tools.registry import ToolRegistry, build_tool_registry
-from arol_ai.workflows.executor import WorkflowExecutor
-from arol_ai.workflows.operations import SPECS, RoutePlan
+from arol_ai.workflows.executor import OperationResult, WorkflowExecutor
+from arol_ai.workflows.operations import SPECS, OperationRequest, RoutePlan
 from arol_ai.workflows.planner import (
     WARM_UP_MESSAGE,
     DecisionPlanner,
@@ -115,6 +115,7 @@ class WorkflowState(TypedDict):
     graph_state: GraphState
     context: MachineContext
     streaming: NotRequired[bool]
+    results: NotRequired[tuple[OperationResult, ...]]
 
 
 class Orchestrator:
@@ -460,9 +461,13 @@ class Orchestrator:
             if denial:
                 graph_state.deny(denial)
         with mcp_scope(graph_state.access, graph_state.machine_id):
-            context = self.executor.read(state["context"], graph_state.access, plan)
+            context, results = self.executor.read_operations(
+                state["context"], graph_state.access, plan
+            )
         graph_state.resource_errors = context.business_errors
-        return {"context": context, "graph_state": graph_state}
+        graph_state.operation_results = [result.summary() for result in results]
+        logger.info("workflow_results", extra={"results": graph_state.operation_results})
+        return {"context": context, "graph_state": graph_state, "results": results}
 
     def _doc_agent(self, state: WorkflowState) -> dict:
         with mcp_scope(state["graph_state"].access, state["graph_state"].machine_id):
@@ -512,19 +517,9 @@ class Orchestrator:
             and context.manual
         ):
             try:
-                client = self.tools.alarm_lookup.mcp_client
-                with mcp_scope(graph_state.access, graph_state.machine_id):
-                    rows = (
-                        client.call_tool(
-                            "telemetry.history",
-                            {
-                                "machineId": graph_state.machine_id,
-                                "limit": 1440,
-                            },
-                        )
-                        if client
-                        else []
-                    )
+                # Read by the executor with the rest of the plan; nothing here
+                # reaches a data source of its own.
+                rows = context.telemetry_history or []
                 directory = _manuals_dir(get_settings()).resolve()
                 name = Path(unquote(urlparse(context.manual.url).path)).name
                 path = (directory / name).resolve()
@@ -578,6 +573,7 @@ class Orchestrator:
             orders=state["context"].orders,
             service_history=state["context"].service_history,
             quotes=state["context"].quotes,
+            results=state.get("results", ()),
         )
         return {"graph_state": graph_state}
 
@@ -747,6 +743,8 @@ def _build_checkpointer() -> InMemorySaver:
             Machine,
             MachineContext,
             Manual,
+            OperationRequest,
+            OperationResult,
             ManualReference,
             OrderRecord,
             ServiceContract,

@@ -43,6 +43,7 @@ class ManifestMachineRepository:
         include_telemetry: bool = True,
         business_resources: set[str] | None = None,
         parallel: bool = False,
+        include_telemetry_history: int = 0,
     ) -> MachineContext:
         entry = self._find_entry(machine_id)
 
@@ -61,6 +62,10 @@ class ManifestMachineRepository:
         loaders = {}
         if include_telemetry:
             loaders["telemetry"] = lambda: self.telemetry.latest_snapshot(machine_id)
+        if include_telemetry_history:
+            loaders["telemetry_history"] = lambda: getattr(
+                self.telemetry, "history", lambda *_: None
+            )(machine_id, include_telemetry_history)
         if include_business:
             if "entitlement" in requested:
                 loaders["entitlement"] = lambda: self.business.service_contract(machine_id)
@@ -104,6 +109,7 @@ class ManifestMachineRepository:
             orders=data.get("orders", []),
             service_history=data.get("service_history", []),
             quotes=data.get("quotes", []),
+            telemetry_history=data.get("telemetry_history"),
             business_error="Some business data is temporarily unavailable." if business_errors else None,
             business_errors=business_errors,
         )

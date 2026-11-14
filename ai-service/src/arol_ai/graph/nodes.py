@@ -306,6 +306,7 @@ def answer_node(
     orders: list[OrderRecord] | None = None,
     service_history: list[ServiceHistoryRecord] | None = None,
     quotes: list[QuoteRecord] | None = None,
+    results: tuple = (),
 ) -> GraphState:
     orders = orders or []
     service_history = service_history or []
@@ -426,22 +427,57 @@ def answer_node(
             or [state.resource_errors.get("quotes", "No quotations were issued to this company.")],
         )
 
-    if _business_section(state, requested_business_data, "orders", Domain.COMMERCIAL):
+    order_results = _readable_results(results, "orders")
+    if _business_section(state, requested_business_data, "orders", Domain.COMMERCIAL) and order_results:
+        # One section per operation, each with its own filter and limit: "the
+        # last three orders and every open order" is two answers, not one list.
+        for title, records in _unique_sections(
+            (_order_title(result.operation), _limited(result, _recent_orders))
+            for result in order_results
+        ):
+            composer.add_bullets(
+                title,
+                [_order_sentence(item) for item in records]
+                or [state.resource_errors.get("orders", f"No {title.lower()} were found for this machine.")],
+            )
+    elif _business_section(state, requested_business_data, "orders", Domain.COMMERCIAL):
         composer.add_bullets(
             "Orders",
             [_order_sentence(item) for item in _recent_orders(orders)]
             or [state.resource_errors.get("orders", "No orders were found for this machine.")],
         )
 
-    if (
-        # Maintenance history is operational data, not commercial - the one
-        # guard of the four that differs, now visible as an argument.
+    # Maintenance history is operational data, not commercial - the one guard
+    # of the four that differs, now visible as an argument.
+    wants_history = (
         _business_section(state, requested_business_data, "service_history", Domain.OPERATIONAL)
         and not state.maintenance_assessment
-    ):
-        open_count = sum(
-            item.status in {"Open", "In progress", "Waiting for parts"} for item in service_history
-        )
+    )
+    open_count = sum(
+        item.status in {"Open", "In progress", "Waiting for parts"} for item in service_history
+    )
+    history_results = [
+        result for result in _readable_results(results, "service_history")
+        if result.operation.name == "list_service_history"
+    ]
+    if wants_history and history_results:
+        count_line = [f"Maintenance tickets: {open_count} open of {len(service_history)} recorded"]
+        for title, records in _unique_sections(
+            (_history_title(result.operation), _limited(result, _recent_tickets))
+            for result in history_results
+        ):
+            composer.add_bullets(
+                title,
+                count_line
+                + (
+                    [_ticket_sentence(item) for item in records]
+                    or [state.resource_errors.get(
+                        "service_history", "No matching maintenance records were found."
+                    )]
+                ),
+            )
+            count_line = []
+    elif wants_history:
         # An operator asking what is open is asking about outstanding work.
         # Listing closed tickets alongside invited the answer to describe a
         # resolved ticket as though it were still running.
@@ -1085,6 +1121,40 @@ def _service_standing_bullets(contract: ServiceContract) -> list[str]:
 
 def _recent_quotes(quotes: list[QuoteRecord]) -> list[QuoteRecord]:
     return sorted(quotes, key=lambda quote: quote.created_at or "", reverse=True)[:5]
+
+
+def _readable_results(results: tuple, resource: str) -> list:
+    return [
+        result for result in results
+        if result.resource == resource and result.status in {"ok", "empty", "unavailable"}
+    ]
+
+
+def _limited(result, default_order) -> list:
+    """An explicit limit was already applied in the executor; else the usual cap."""
+    records = list(result.records)
+    return records if result.operation.limit is not None else default_order(records)
+
+
+def _unique_sections(sections):
+    seen = set()
+    for title, records in sections:
+        key = (title, tuple(id(record) for record in records))
+        if key not in seen:
+            seen.add(key)
+            yield title, records
+
+
+def _order_title(operation) -> str:
+    title = "Open orders" if operation.name == "list_open_orders" else "Orders"
+    return f"{title} (latest {operation.limit})" if operation.limit else title
+
+
+def _history_title(operation) -> str:
+    title = {
+        "open": "Open maintenance tickets", "completed": "Completed maintenance",
+    }.get(operation.service_status or "", "Maintenance history")
+    return f"{title} (latest {operation.limit})" if operation.limit else title
 
 
 def _recent_orders(orders: list[OrderRecord]) -> list[OrderRecord]:

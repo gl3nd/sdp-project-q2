@@ -153,6 +153,9 @@ class GraphState:
     intents: list[str] = field(default_factory=list)
     routing_reason: str = ""
     operations: list[dict] | None = None
+    #: One summary per planned operation: its status and how many records it
+    #: read. Logged with the plan so a trace shows what each operation got.
+    operation_results: list[dict] = field(default_factory=list)
     routing_unavailable: bool = False
     resource_errors: dict[str, str] = field(default_factory=dict)
     evidence: list[Evidence] = field(default_factory=list)

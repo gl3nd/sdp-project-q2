@@ -21,6 +21,10 @@ class UnavailableTelemetryConnector:
         _ = machine_id
         return None
 
+    def history(self, machine_id: str, limit: int) -> list[dict] | None:
+        _ = machine_id, limit
+        return None
+
 
 class McpTelemetryConnector:
     name = "telemetry.mcp"
@@ -66,6 +70,17 @@ class McpTelemetryConnector:
             if payload
             else None
         )
+
+
+    def history(self, machine_id: str, limit: int) -> list[dict] | None:
+        """Hourly rows, oldest first as served. ``None`` when unavailable."""
+        try:
+            rows = self.client.call_tool(
+                "telemetry.history", {"machineId": machine_id, "limit": limit}
+            )
+        except (McpError, TimeoutError, URLError):
+            return None
+        return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else None
 
 
 def build_telemetry_connector(settings: Settings) -> TelemetryConnector:

@@ -529,6 +529,9 @@ class MachineContext:
     quotes: list[QuoteRecord] = field(default_factory=list)
     business_error: str | None = None
     business_errors: dict[str, str] = field(default_factory=dict)
+    #: Hourly telemetry rows, read only for a maintenance assessment. ``None``
+    #: means not read or unavailable; an empty list means no rows exist.
+    telemetry_history: list[dict] | None = None
 
     def to_dict(self) -> dict:
         return {
