@@ -2,6 +2,7 @@ import json
 import logging
 import threading
 from collections.abc import Iterator
+from datetime import timedelta
 from pathlib import Path
 from time import perf_counter
 from typing import Literal, NotRequired, TypedDict
@@ -19,8 +20,8 @@ from arol_ai.access import (
     check_domain,
     check_tenancy,
 )
-from arol_ai.agents.maintenance import assess_maintenance
-from arol_ai.config import get_settings
+from arol_ai.agents.maintenance import assess_maintenance, due_statuses
+from arol_ai.config import get_settings, platform_now
 from arol_ai.data.manifest_repository import ManifestMachineRepository
 from arol_ai.data.repository import MachineContextRepository
 from arol_ai.domain.models import (
@@ -525,8 +526,15 @@ class Orchestrator:
                 path = (directory / name).resolve()
                 if path.parent != directory:
                     raise ValueError("Invalid manual path")
+                settings = get_settings()
+                due, due_unavailable = due_statuses(
+                    settings.maintenance_intervals_path, path,
+                    context.operating_hours, list(context.task_completions),
+                    now=platform_now(), stale_after=timedelta(seconds=settings.telemetry_stale_seconds),
+                )
                 bullets, evidence = assess_maintenance(
-                    path, context.manual.url, rows, context.service_history
+                    path, context.manual.url, rows, context.service_history,
+                    due=due, due_unavailable=due_unavailable,
                 )
                 graph_state.maintenance_assessment = bullets
                 graph_state.evidence.extend(evidence)

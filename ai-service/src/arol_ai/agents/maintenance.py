@@ -1,8 +1,11 @@
 """Machine-specific maintenance intervals with auditable, bounded hour estimates."""
 
+import json
 import re
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from functools import lru_cache
+from hashlib import sha256
 from pathlib import Path
 
 import fitz
@@ -34,6 +37,26 @@ class TaskCompletion(OperatingHours):
     verified: bool
 
 
+class IntervalTask(BaseModel):
+    """One reviewed row of a manual's interval table."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    task_id: str = Field(min_length=1, alias="taskId")
+    interval_hours: float = Field(gt=0, allow_inf_nan=False, alias="intervalHours")
+    page: int = Field(ge=1)
+    task: str = ""
+
+
+@dataclass(frozen=True)
+class IntervalDue:
+    interval: OemInterval
+    status: str
+    reason: str
+    task: str = ""
+    hours_since: float | None = None
+
+
 def evaluate_interval(
     interval: OemInterval,
     current: OperatingHours | None,
@@ -43,22 +66,115 @@ def evaluate_interval(
     now: datetime,
     stale_after: timedelta,
 ) -> str:
-    if (
-        interval.manual_revision != current_revision or current is None
-        or not timedelta(0) <= now - current.recorded_at <= stale_after
-    ):
-        return "unknown"
+    return explain_interval(
+        interval, current, completions,
+        current_revision=current_revision, now=now, stale_after=stale_after,
+    ).status
+
+
+def explain_interval(
+    interval: OemInterval,
+    current: OperatingHours | None,
+    completions: list[TaskCompletion],
+    *,
+    current_revision: str,
+    now: datetime,
+    stale_after: timedelta,
+    task: str = "",
+) -> IntervalDue:
+    """Due status of one interval, and why when it cannot be decided.
+
+    Due status is definitive only with all three inputs: the interval from the
+    manual revision the machine carries, a fresh operating-hours reading, and
+    a verified completion of this task on the same counter.
+    """
+    def unknown(reason: str) -> IntervalDue:
+        return IntervalDue(interval, "unknown", reason, task)
+
+    if interval.manual_revision != current_revision:
+        return unknown("the interval table is for a different manual revision")
+    if current is None:
+        return unknown("no operating-hours counter reading is available")
+    if not timedelta(0) <= now - current.recorded_at <= stale_after:
+        return unknown("the operating-hours reading is stale")
     matching = [
         completion for completion in completions
         if completion.verified and completion.task_id == interval.task_id
         and completion.recorded_at <= current.recorded_at
     ]
     if not matching:
-        return "unknown"
+        return unknown("no verified completion of this task is recorded")
     latest = max(matching, key=lambda completion: completion.recorded_at)
-    if latest.counter_id != current.counter_id or latest.hours > current.hours:
-        return "unknown"
-    return "due" if current.hours - latest.hours >= interval.interval_hours else "not_due"
+    if latest.counter_id != current.counter_id:
+        return unknown("the last completion was recorded on a different counter")
+    if latest.hours > current.hours:
+        return unknown("the counter reads lower than at the last completion")
+    since = current.hours - latest.hours
+    status = "due" if since >= interval.interval_hours else "not_due"
+    return IntervalDue(
+        interval, status,
+        f"{since:.1f} h on counter {current.counter_id} since the verified completion of "
+        f"{latest.recorded_at.date().isoformat()}",
+        task, since,
+    )
+
+
+def manual_revision(path: Path) -> str:
+    """A manual's revision is its content: any change invalidates reviewed rows."""
+    digest = sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return f"sha256:{digest.hexdigest()}"
+
+
+def reviewed_intervals(table_path: Path | None, manual_name: str) -> tuple[str | None, list[IntervalTask]]:
+    """The reviewed interval rows for one manual, with the revision they belong to.
+
+    Rows extracted from a PDF are a draft until a person checks them against
+    the manual. An unreviewed or missing table yields no rows, so due status
+    stays unknown rather than resting on an unchecked regex.
+    """
+    if table_path is None:
+        return None, []
+    try:
+        table = json.loads(table_path.read_text(encoding="utf-8"))
+        entry = table["manuals"][manual_name]
+    except (OSError, KeyError, TypeError, ValueError):
+        return None, []
+    if entry.get("reviewed") is not True:
+        return entry.get("revision"), []
+    return entry.get("revision"), [IntervalTask.model_validate(row) for row in entry["intervals"]]
+
+
+def due_statuses(
+    table_path: Path | None,
+    manual_path: Path,
+    current: OperatingHours | None,
+    completions: list[TaskCompletion],
+    *,
+    now: datetime,
+    stale_after: timedelta,
+) -> tuple[list[IntervalDue], str | None]:
+    """Strict due status for every reviewed interval, or why there is none."""
+    table_revision, rows = reviewed_intervals(table_path, manual_path.name)
+    if not rows:
+        return [], (
+            "no reviewed OEM interval table exists for this manual" if table_revision is None
+            else "the OEM interval table for this manual has not been reviewed"
+        )
+    current_revision = manual_revision(manual_path)
+    return [
+        explain_interval(
+            OemInterval(
+                task_id=row.task_id, manual_revision=table_revision or "",
+                interval_hours=row.interval_hours, page=row.page,
+            ),
+            current, completions,
+            current_revision=current_revision, now=now, stale_after=stale_after, task=row.task,
+        )
+        for row in rows
+    ], None
 
 
 def maintenance_due_requested(query: str) -> bool:
@@ -133,7 +249,13 @@ def read_schedule(path: str, modified: int) -> tuple[dict, ...]:
 
 
 def assess_maintenance(
-    manual_path: Path, manual_url: str, rows: list[dict], tickets: list
+    manual_path: Path,
+    manual_url: str,
+    rows: list[dict],
+    tickets: list,
+    *,
+    due: list[IntervalDue] | None = None,
+    due_unavailable: str | None = None,
 ) -> tuple[list[str], list[Evidence]]:
     schedule = read_schedule(str(manual_path), manual_path.stat().st_mtime_ns)
     today = platform_today().isoformat()
@@ -158,15 +280,37 @@ def assess_maintenance(
         bullets.append(
             f"Last scheduled maintenance ticket: {last}. This is its creation date, not proof that every maintenance task was completed."  # noqa: E501 - one regex reads worse split across concatenation
         )
-    bullets.append(
-        "The dataset has no lifetime hour meter or task-specific completion log. Productive "
-        "hours are a lower-bound working-hour estimate; do not reset every interval from a "
-        "generic ticket."
-    )
+    decided = {
+        item.interval.interval_hours: item for item in due or [] if item.status != "unknown"
+    }
+    if decided:
+        bullets.append(
+            "Due status below comes from the reviewed OEM interval table, the operating-hours "
+            "counter and verified task completions."
+        )
+    else:
+        reasons = sorted({item.reason for item in due or []} | (
+            {due_unavailable} if due_unavailable else set()
+        ))
+        bullets.append(
+            "Definitive due status: unknown"
+            + (f" - {'; '.join(reasons)}." if reasons else ".")
+            + " The figures below are observations, not a due date."
+        )
+        bullets.append(
+            "The dataset has no lifetime hour meter or task-specific completion log. Productive "
+            "hours are a lower-bound working-hour estimate; do not reset every interval from a "
+            "generic ticket."
+        )
     evidence = []
     for item in schedule:
         hours = item["hours"]
-        if not rows:
+        strict = decided.get(hours)
+        if strict is not None:
+            status = (
+                f"{'Due' if strict.status == 'due' else 'Not due'}: {strict.reason}."
+            )
+        elif not rows:
             status = "Due status unknown: telemetry history is unavailable."
         elif productive >= hours:
             status = f"Threshold reached in the observed window ({productive:.1f} >= {hours} h). Due status is unknown. Verify the last task completion."  # noqa: E501 - one regex reads worse split across concatenation

@@ -133,6 +133,8 @@ class WorkflowExecutor:
             service_history=union("service_history"),
             quotes=union("quotes"),
             telemetry_history=context.telemetry_history if history else None,
+            operating_hours=context.operating_hours if history else None,
+            task_completions=context.task_completions if history else [],
         )
         return merged, results
 

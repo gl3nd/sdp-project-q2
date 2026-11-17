@@ -112,6 +112,7 @@ services:
       MANUALS_DIR: /manuals
       MANUALS_MANIFEST_PATH: /dataset/manuals-manifest.json
       DATASET_DB_PATH: /dataset/arol_q2.sqlite
+      MAINTENANCE_INTERVALS_PATH: /dataset/maintenance-intervals.json
       PLATFORM_TODAY: ${PLATFORM_TODAY:-2026-08-05}
       CORS_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:5173}
       DEFAULT_MACHINE_ID: ${DEFAULT_MACHINE_ID:-MCH-0004}

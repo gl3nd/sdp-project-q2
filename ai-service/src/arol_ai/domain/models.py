@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -532,6 +533,11 @@ class MachineContext:
     #: Hourly telemetry rows, read only for a maintenance assessment. ``None``
     #: means not read or unavailable; an empty list means no rows exist.
     telemetry_history: list[dict] | None = None
+    #: The machine's operating-hours counter and verified task completions,
+    #: read only for a maintenance assessment. The supplied dataset has
+    #: neither; staging IoT counters and work-order completions provide them.
+    operating_hours: Any = None
+    task_completions: list = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {

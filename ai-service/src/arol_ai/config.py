@@ -43,6 +43,7 @@ class Settings:
     routing_timeout_seconds: float = 1.5
     routing_threshold: float = 0.8
     session_database_url: str | None = None
+    maintenance_intervals_path: Path | None = None
 
 
 @lru_cache(maxsize=1)
@@ -89,6 +90,10 @@ def get_settings() -> Settings:
         routing_timeout_seconds=float(os.environ.get("ROUTING_TIMEOUT_SECONDS", "1.5")),
         routing_threshold=float(os.environ.get("ROUTING_THRESHOLD", "0.8")),
         session_database_url=_blank_to_none(os.environ.get("SESSION_DATABASE_URL")),
+        maintenance_intervals_path=(
+            Path(path) if (path := _blank_to_none(os.environ.get("MAINTENANCE_INTERVALS_PATH")))
+            else None
+        ),
     )
 
 

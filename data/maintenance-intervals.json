@@ -1,0 +1,377 @@
+{
+  "version": 1,
+  "manuals": {
+    "15610_manual_EN.pdf": {
+      "revision": "sha256:5b13616679143207f47eb8f1798b2cf9a1c403ac7cbda4957f6f45e804ae726d",
+      "reviewed": false,
+      "intervals": [
+        {
+          "taskId": "15610-every-40h",
+          "intervalHours": 40,
+          "page": 97,
+          "task": "Pneumatic system check."
+        },
+        {
+          "taskId": "15610-every-500h",
+          "intervalHours": 500,
+          "page": 98,
+          "task": "Lubrication of the closure head movable parts."
+        },
+        {
+          "taskId": "15610-every-1000h",
+          "intervalHours": 1000,
+          "page": 99,
+          "task": "Check the conditions of the closure chuck."
+        },
+        {
+          "taskId": "15610-every-3000h",
+          "intervalHours": 3000,
+          "page": 100,
+          "task": "Overhaul of the closure heads."
+        },
+        {
+          "taskId": "15610-every-6000h",
+          "intervalHours": 6000,
+          "page": 101,
+          "task": "Check of the head control spindles."
+        },
+        {
+          "taskId": "15610-every-18000h",
+          "intervalHours": 18000,
+          "page": 102,
+          "task": "Overhaul of the closure heads."
+        },
+        {
+          "taskId": "15610-every-24000h",
+          "intervalHours": 24000,
+          "page": 102,
+          "task": "Overhaul of the cork inserting pistons."
+        }
+      ]
+    },
+    "17203_manual_EN.pdf": {
+      "revision": "sha256:e99d88c8c8f25c662d87ee46a1d6289ff6d07c06222fa6d0b5a72e7268f31954",
+      "reviewed": false,
+      "intervals": [
+        {
+          "taskId": "17203-every-40h",
+          "intervalHours": 40,
+          "page": 99,
+          "task": "Pneumatic system check."
+        },
+        {
+          "taskId": "17203-every-120h",
+          "intervalHours": 120,
+          "page": 137,
+          "task": "replacement, using a brush apply a layer of lubricant on all the spring coils."
+        },
+        {
+          "taskId": "17203-every-1000h",
+          "intervalHours": 1000,
+          "page": 100,
+          "task": "Closure heads check."
+        },
+        {
+          "taskId": "17203-every-6000h",
+          "intervalHours": 6000,
+          "page": 101,
+          "task": "Check of the head control spindles."
+        },
+        {
+          "taskId": "17203-every-12000h",
+          "intervalHours": 12000,
+          "page": 102,
+          "task": "Overhaul of the cork inserting pistons."
+        }
+      ]
+    },
+    "17478_manual_EN.pdf": {
+      "revision": "sha256:e6e9a08de2409d141e1a2310b0f8cf2f25f678f01c5459d9dee2bcbc365f89cb",
+      "reviewed": false,
+      "intervals": [
+        {
+          "taskId": "17478-every-40h",
+          "intervalHours": 40,
+          "page": 196,
+          "task": "Check the operating of the the safety devices."
+        },
+        {
+          "taskId": "17478-every-500h",
+          "intervalHours": 500,
+          "page": 197,
+          "task": "Lubrication of the closure gripper."
+        },
+        {
+          "taskId": "17478-every-1000h",
+          "intervalHours": 1000,
+          "page": 198,
+          "task": "Check of the height sliding of the closure carousel."
+        },
+        {
+          "taskId": "17478-every-5000h",
+          "intervalHours": 5000,
+          "page": 199,
+          "task": "Check the wear of the rubber sectors of the central star- wheel."
+        },
+        {
+          "taskId": "17478-every-6000h",
+          "intervalHours": 6000,
+          "page": 199,
+          "task": "Check of the head control spindles."
+        },
+        {
+          "taskId": "17478-every-12000h",
+          "intervalHours": 12000,
+          "page": 200,
+          "task": "Overhaul of the cork inserting pistons."
+        },
+        {
+          "taskId": "17478-every-18000h",
+          "intervalHours": 18000,
+          "page": 201,
+          "task": "Overhaul of the transfer disk shaft unit."
+        },
+        {
+          "taskId": "17478-every-24000h",
+          "intervalHours": 24000,
+          "page": 202,
+          "task": "Overhaul of the cork inserting pistons."
+        }
+      ]
+    },
+    "17579_manual_EN.pdf": {
+      "revision": "sha256:40f42495336ba1e8068d87243b00cf0f8a845c164674afe166bfe0ae717e8b27",
+      "reviewed": false,
+      "intervals": [
+        {
+          "taskId": "17579-every-40h",
+          "intervalHours": 40,
+          "page": 97,
+          "task": "Pneumatic system check."
+        },
+        {
+          "taskId": "17579-every-120h",
+          "intervalHours": 120,
+          "page": 97,
+          "task": "Heads rollers check."
+        },
+        {
+          "taskId": "17579-every-1000h",
+          "intervalHours": 1000,
+          "page": 98,
+          "task": "Closure heads check."
+        },
+        {
+          "taskId": "17579-every-6000h",
+          "intervalHours": 6000,
+          "page": 99,
+          "task": "Check of the head control spindles."
+        },
+        {
+          "taskId": "17579-every-12000h",
+          "intervalHours": 12000,
+          "page": 99,
+          "task": "Overhaul of the cork inserting pistons."
+        }
+      ]
+    },
+    "A2055_manual_EN.pdf": {
+      "revision": "sha256:c58984fe44525848c9d2238ae1c7b9860e22d20905fec5f756a7bcec78a4c687",
+      "reviewed": false,
+      "intervals": [
+        {
+          "taskId": "A2055-every-8h",
+          "intervalHours": 8,
+          "page": 54,
+          "task": "Lubricate: \u0084 Arms rollers."
+        },
+        {
+          "taskId": "A2055-every-40h",
+          "intervalHours": 40,
+          "page": 44,
+          "task": "Air pressure check."
+        },
+        {
+          "taskId": "A2055-every-120h",
+          "intervalHours": 120,
+          "page": 44,
+          "task": "Cleaning of the orienta- tor."
+        },
+        {
+          "taskId": "A2055-every-250h",
+          "intervalHours": 250,
+          "page": 54,
+          "task": "Lubricatethe slidingcol- umns N umns AROL S.p.A."
+        },
+        {
+          "taskId": "A2055-every-500h",
+          "intervalHours": 500,
+          "page": 55,
+          "task": "Lubricate the star--- wheel shaft M AROL S.p.A."
+        },
+        {
+          "taskId": "A2055-every-1000h",
+          "intervalHours": 1000,
+          "page": 45,
+          "task": "Check the threading head."
+        },
+        {
+          "taskId": "A2055-every-12000h",
+          "intervalHours": 12000,
+          "page": 47,
+          "task": "Check the regular operat- ing of the machine, if there are any anomalies it is necessary to contact the TECHNICIAN SERVICE."
+        }
+      ]
+    },
+    "A2064_manual_EN.pdf": {
+      "revision": "sha256:47d4da4ac9ff76a798a0e0438d718e0efbf47da6d02b18e5e057f81e110e9550",
+      "reviewed": false,
+      "intervals": [
+        {
+          "taskId": "A2064-every-40h",
+          "intervalHours": 40,
+          "page": 45,
+          "task": "Air pressure check."
+        },
+        {
+          "taskId": "A2064-every-120h",
+          "intervalHours": 120,
+          "page": 45,
+          "task": "Cleaning of the capping head."
+        },
+        {
+          "taskId": "A2064-every-250h",
+          "intervalHours": 250,
+          "page": 54,
+          "task": "Lubricate the sliding columns N columns 5 gr."
+        },
+        {
+          "taskId": "A2064-every-500h",
+          "intervalHours": 500,
+          "page": 45,
+          "task": "Lubrication of the capping head movable parts."
+        },
+        {
+          "taskId": "A2064-every-1000h",
+          "intervalHours": 1000,
+          "page": 46,
+          "task": "Clean the head so that the bottled substances do not alter its performance and do not spoil its compo- nents."
+        },
+        {
+          "taskId": "A2064-every-6000h",
+          "intervalHours": 6000,
+          "page": 48,
+          "task": "Head overhaul."
+        },
+        {
+          "taskId": "A2064-every-12000h",
+          "intervalHours": 12000,
+          "page": 48,
+          "task": "Check the regular operat- ing of the machine, if there are any anomalies it is necessary to contact the TECHNICIAN SERVICE."
+        }
+      ]
+    },
+    "A2132_manual_EN.pdf": {
+      "revision": "sha256:4883b1ee539c34d6dde42da119f1d4142ffdc130f5c267d31cea73f21eb6a6b5",
+      "reviewed": false,
+      "intervals": [
+        {
+          "taskId": "A2132-every-8h",
+          "intervalHours": 8,
+          "page": 52,
+          "task": "Lubricate: \u0084 Arms rollers."
+        },
+        {
+          "taskId": "A2132-every-40h",
+          "intervalHours": 40,
+          "page": 42,
+          "task": "Air pressure check."
+        },
+        {
+          "taskId": "A2132-every-120h",
+          "intervalHours": 120,
+          "page": 42,
+          "task": "Check the springs of the head."
+        },
+        {
+          "taskId": "A2132-every-250h",
+          "intervalHours": 250,
+          "page": 52,
+          "task": "Lubricatethe slidingcol- umns N umns AROL S.p.A."
+        },
+        {
+          "taskId": "A2132-every-500h",
+          "intervalHours": 500,
+          "page": 53,
+          "task": "Lubricate the star--- wheel shaft M AROL S.p.A."
+        },
+        {
+          "taskId": "A2132-every-1000h",
+          "intervalHours": 1000,
+          "page": 43,
+          "task": "Check the springs of the caps pick off gripper device."
+        },
+        {
+          "taskId": "A2132-every-12000h",
+          "intervalHours": 12000,
+          "page": 45,
+          "task": "Check the regular operat- ing of the machine, if there are any anomalies it is necessary to contact the TECHNICIAN SERVICE."
+        }
+      ]
+    },
+    "A4344_manual_EN.pdf": {
+      "revision": "sha256:a0b2ca7bcef919f7372b128514205999b892883e785368aeccefee0fe1ec7843",
+      "reviewed": false,
+      "intervals": [
+        {
+          "taskId": "A4344-every-40h",
+          "intervalHours": 40,
+          "page": 94,
+          "task": "Pneumatic system check."
+        },
+        {
+          "taskId": "A4344-every-500h",
+          "intervalHours": 500,
+          "page": 94,
+          "task": "Lubrication of the closure chuck."
+        },
+        {
+          "taskId": "A4344-every-1000h",
+          "intervalHours": 1000,
+          "page": 95,
+          "task": "Check the conditions of the closure chuck."
+        },
+        {
+          "taskId": "A4344-every-3000h",
+          "intervalHours": 3000,
+          "page": 96,
+          "task": "Overhaul of the closure head."
+        },
+        {
+          "taskId": "A4344-every-5000h",
+          "intervalHours": 5000,
+          "page": 97,
+          "task": "Container anti-rotation device check."
+        },
+        {
+          "taskId": "A4344-every-6000h",
+          "intervalHours": 6000,
+          "page": 97,
+          "task": "Overhaul of the closure head."
+        },
+        {
+          "taskId": "A4344-every-12000h",
+          "intervalHours": 12000,
+          "page": 98,
+          "task": "Overhaul of the closure head."
+        },
+        {
+          "taskId": "A4344-every-18000h",
+          "intervalHours": 18000,
+          "page": 98,
+          "task": "Overhaul of the closure head."
+        }
+      ]
+    }
+  }
+}

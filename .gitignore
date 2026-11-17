@@ -28,6 +28,7 @@ build/
 /data/*
 !/data/arol_q2.sqlite
 !/data/manuals-manifest.json
+!/data/maintenance-intervals.json
 
 # Local source material that is not registered in the manual manifest.
 /mcp-servers/doc-mcp/manuals/AROL_GENERAL_CATALOGUE_11.0_EN_20230215.pdf

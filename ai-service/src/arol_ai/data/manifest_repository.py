@@ -66,6 +66,14 @@ class ManifestMachineRepository:
             loaders["telemetry_history"] = lambda: getattr(
                 self.telemetry, "history", lambda *_: None
             )(machine_id, include_telemetry_history)
+            # Optional feeds: a connector without them reports none, and due
+            # status stays unknown for want of them.
+            loaders["operating_hours"] = lambda: getattr(
+                self.telemetry, "operating_hours", lambda _: None
+            )(machine_id)
+            loaders["task_completions"] = lambda: getattr(
+                self.business, "task_completions", lambda _: []
+            )(machine_id)
         if include_business:
             if "entitlement" in requested:
                 loaders["entitlement"] = lambda: self.business.service_contract(machine_id)
@@ -110,6 +118,8 @@ class ManifestMachineRepository:
             service_history=data.get("service_history", []),
             quotes=data.get("quotes", []),
             telemetry_history=data.get("telemetry_history"),
+            operating_hours=data.get("operating_hours"),
+            task_completions=data.get("task_completions") or [],
             business_error="Some business data is temporarily unavailable." if business_errors else None,
             business_errors=business_errors,
         )
