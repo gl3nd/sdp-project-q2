@@ -440,14 +440,14 @@ def test_doc_only_actions_do_not_create_alarm_escalation_reviews() -> None:
     assert state.review_reasons() == []
 
 
-def test_graph_checkpointer_persists_by_session_id() -> None:
+def test_graph_keeps_no_state_between_turns() -> None:
+    # Conversation context lives in the session store. The graph keeps nothing,
+    # so a long-running process does not accumulate every step of every turn.
     orchestrator = _orchestrator()
-    session_id = "checkpoint-session"
-
-    orchestrator.complete_chat(_request("Show telemetry status.", session_id=session_id))
-    checkpoint = orchestrator.checkpointer.get_tuple({"configurable": {"thread_id": session_id}})
-
-    assert checkpoint is not None
+    assert orchestrator.graph.checkpointer is None
+    first = orchestrator.complete_chat(_request("Show telemetry status.", session_id="a"))
+    second = orchestrator.complete_chat(_request("Show telemetry status.", session_id="a"))
+    assert first["agentTrace"] == second["agentTrace"]
 
 
 class _Repository:

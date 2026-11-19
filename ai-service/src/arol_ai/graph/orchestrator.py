@@ -8,14 +8,10 @@ from time import perf_counter
 from typing import Literal, NotRequired, TypedDict
 from urllib.parse import unquote, urlparse
 
-from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 
 from arol_ai.access import (
     ANONYMOUS,
-    AccessContext,
-    AccessDenied,
     Domain,
     check_domain,
     check_tenancy,
@@ -25,14 +21,7 @@ from arol_ai.config import get_settings, platform_now
 from arol_ai.data.manifest_repository import ManifestMachineRepository
 from arol_ai.data.repository import MachineContextRepository
 from arol_ai.domain.models import (
-    Machine,
     MachineContext,
-    Manual,
-    ManualReference,
-    OrderRecord,
-    ServiceContract,
-    ServiceHistoryRecord,
-    TelemetrySnapshot,
 )
 from arol_ai.graph.edges import agents_for_intents, routing_reason
 from arol_ai.graph.nodes import (
@@ -48,7 +37,8 @@ from arol_ai.graph.nodes import (
     troubleshooting_agent_node,
 )
 from arol_ai.graph.operation_routing import legacy_plan
-from arol_ai.graph.state import ActionItem, DiagnosticStep, Evidence, GraphState
+from arol_ai.graph.state import GraphState
+from arol_ai.language import likely_english
 from arol_ai.llm.providers import (
     LLMProvider,
     LLMProviderError,
@@ -61,7 +51,7 @@ from arol_ai.service_tokens import mcp_scope
 from arol_ai.tools.base import ToolCallRecord
 from arol_ai.tools.registry import ToolRegistry, build_tool_registry
 from arol_ai.workflows.executor import OperationResult, WorkflowExecutor
-from arol_ai.workflows.operations import SPECS, OperationRequest, RoutePlan
+from arol_ai.workflows.operations import SPECS, RoutePlan
 from arol_ai.workflows.planner import (
     WARM_UP_MESSAGE,
     DecisionPlanner,
@@ -127,7 +117,6 @@ class Orchestrator:
         repository: MachineContextRepository | None = None,
         tools: ToolRegistry | None = None,
         llm_provider: LLMProvider | None = None,
-        checkpointer: InMemorySaver | None = None,
         planner: Planner | None = None,
     ) -> None:
         self.repository = repository or ManifestMachineRepository()
@@ -141,7 +130,6 @@ class Orchestrator:
         self.planner = planner
         if self.planner is None and self.routing_mode in {"shadow", "workflow"}:
             self.planner = build_operation_planner(settings)
-        self.checkpointer = checkpointer or _build_checkpointer()
         self.graph = self._build_graph()
         self._planner_warm = False
         self._warming = threading.Lock()
@@ -193,11 +181,10 @@ class Orchestrator:
             raise ValueError("Machine not found.")
 
         workflow_state = self._initial_workflow_state(request, context=context, streaming=True)
-        config = {"configurable": {"thread_id": request["sessionId"]}}
         final_state = workflow_state["graph_state"]
         trace_emitted = False
 
-        for update in self.graph.stream(workflow_state, config, stream_mode="updates"):
+        for update in self.graph.stream(workflow_state, stream_mode="updates"):
             if not isinstance(update, dict):
                 continue
             for node_name, node_update in update.items():
@@ -303,8 +290,7 @@ class Orchestrator:
             raise ValueError("Machine not found.")
 
         initial_state = self._initial_workflow_state(request, context=context, streaming=False)
-        config = {"configurable": {"thread_id": request["sessionId"]}}
-        final_state = self.graph.invoke(initial_state, config)
+        final_state = self.graph.invoke(initial_state)
 
         return final_state["graph_state"]
 
@@ -383,18 +369,35 @@ class Orchestrator:
         workflow.add_edge("action-planner", "answer")
         workflow.add_edge("answer", END)
 
-        return workflow.compile(checkpointer=self.checkpointer)
+        # No checkpointer: each turn supplies the whole state, and conversation
+        # context and restart recovery live in the session store. A checkpointer
+        # here only accumulated every step of every turn in process memory.
+        return workflow.compile()
 
     def _supervisor(self, state: WorkflowState) -> dict:
         graph_state = state["graph_state"]
         if not supervisor_guard(graph_state):
             return {"graph_state": graph_state}
 
-        if self.routing_mode in {"legacy", "shadow"} or graph_state.safety_sensitive:
+        # The planner never sees a safety-sensitive turn: the guard has already
+        # refused what must be refused, and a restart question stays on the
+        # keyword path whose answer is held to grounded evidence. Non-English
+        # turns also stay there during the English-only pilot; the shadow log
+        # records their share so the pilot can decide its language scope.
+        english = likely_english(graph_state.operator_context)
+        metrics.increment(
+            "arol_routing_language_total", {"language": "english" if english else "other"}
+        )
+        keyword_path = (
+            self.routing_mode in {"legacy", "shadow"}
+            or graph_state.safety_sensitive
+            or (self.routing_mode == "workflow" and not english)
+        )
+        if keyword_path:
             supervisor_node(graph_state, self.llm_provider)
             plan = legacy_plan(graph_state.operator_context, graph_state.intents)
             if self.routing_mode == "shadow" and not graph_state.safety_sensitive:
-                self._model_plan(graph_state, shadow=True)
+                self._model_plan(graph_state, shadow=True, english=english)
         else:
             plan = self._model_plan(graph_state)
             graph_state.routing_unavailable = plan.outcome == "unavailable"
@@ -414,7 +417,9 @@ class Orchestrator:
         graph_state.operations = [item.model_dump() for item in plan.unique_operations()]
         return {"graph_state": graph_state}
 
-    def _model_plan(self, state: GraphState, *, shadow: bool = False) -> RoutePlan:
+    def _model_plan(
+        self, state: GraphState, *, shadow: bool = False, english: bool = True
+    ) -> RoutePlan:
         if self.planner is None:
             return RoutePlan(outcome="unavailable")
         recent_turns = [
@@ -445,6 +450,7 @@ class Orchestrator:
                 "outcome": plan.outcome,
                 "routing_ms": elapsed,
                 "shadow": shadow,
+                "english": english,
             },
         )
         return plan
@@ -670,10 +676,7 @@ def graph_definition(*, session_persistence: str = "in-memory") -> dict:
             {"from": "answer", "to": "END", "type": "direct"},
         ],
         "agentSequence": list(AGENT_SEQUENCE),
-        "checkpointing": {
-            "type": "in-memory",
-            "threadIdField": "sessionId",
-        },
+        "checkpointing": {"type": "none", "stateSource": "sessionStore"},
         "sessionPersistence": {
             "type": session_persistence,
             "ownerField": "ownerSubject",
@@ -733,35 +736,6 @@ def build_operation_planner(settings) -> Planner:
     if settings.routing_provider != "ollama":
         raise ValueError("Invalid ROUTING_PROVIDER.")
     return OllamaPlanner(base_url, settings.routing_model, settings.routing_timeout_seconds)
-
-
-def _build_checkpointer() -> InMemorySaver:
-    serializer = JsonPlusSerializer(
-        allowed_msgpack_modules=(
-            # The access model travels in the checkpointed state, so its types
-            # have to be on this allowlist or a resumed turn silently loses the
-            # identity and its recorded refusals.
-            AccessContext,
-            AccessDenied,
-            ActionItem,
-            DiagnosticStep,
-            Domain,
-            Evidence,
-            GraphState,
-            Machine,
-            MachineContext,
-            Manual,
-            OperationRequest,
-            OperationResult,
-            ManualReference,
-            OrderRecord,
-            ServiceContract,
-            ServiceHistoryRecord,
-            TelemetrySnapshot,
-            ToolCallRecord,
-        )
-    )
-    return InMemorySaver(serde=serializer)
 
 
 def _context_machine_label(context: MachineContext) -> str:
