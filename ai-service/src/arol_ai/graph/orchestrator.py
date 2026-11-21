@@ -731,11 +731,22 @@ def build_operation_planner(settings) -> Planner:
     if settings.routing_provider == "decision":
         return DecisionPlanner(
             base_url, settings.routing_model, settings.routing_timeout_seconds,
-            settings.routing_threshold,
+            settings.routing_threshold, _routing_thresholds(settings.routing_thresholds_path),
         )
     if settings.routing_provider != "ollama":
         raise ValueError("Invalid ROUTING_PROVIDER.")
     return OllamaPlanner(base_url, settings.routing_model, settings.routing_timeout_seconds)
+
+
+def _routing_thresholds(path: Path | None) -> dict[str, float]:
+    """Per-operation thresholds from the tuning run: ``{"thresholds": {name: value}}``."""
+    if path is None:
+        return {}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    thresholds = payload.get("thresholds") if isinstance(payload, dict) else None
+    if not isinstance(thresholds, dict):
+        raise ValueError("ROUTING_THRESHOLDS_PATH must hold a 'thresholds' object.")
+    return {str(name): float(value) for name, value in thresholds.items()}
 
 
 def _context_machine_label(context: MachineContext) -> str:

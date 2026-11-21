@@ -144,14 +144,28 @@ class DecisionPlanner:
     """Score operations jointly, then extract typed fields from operator text."""
 
     def __init__(
-        self, base_url: str, model: str, timeout: float, threshold: float = 0.8
+        self,
+        base_url: str,
+        model: str,
+        timeout: float,
+        threshold: float = 0.8,
+        thresholds: dict[str, float] | None = None,
     ) -> None:
-        if not 0.5 <= threshold <= 1.0:
-            raise ValueError("The decision threshold must be between 0.5 and 1.")
+        # Decision probabilities are calibrated with one stored temperature,
+        # which cannot suit every question, so each operation gets its own
+        # threshold, tuned on the tuning set. ``threshold`` covers the rest.
+        thresholds = thresholds or {}
+        unknown = set(thresholds) - set(SPECS)
+        if unknown:
+            raise ValueError(f"Unknown operations in decision thresholds: {sorted(unknown)}.")
+        for value in (threshold, *thresholds.values()):
+            if not 0.5 <= value <= 1.0:
+                raise ValueError("The decision threshold must be between 0.5 and 1.")
         self.base_url = base_url
         self.name = model
         self.timeout = timeout
         self.threshold = threshold
+        self.thresholds = {name: thresholds.get(name, threshold) for name in SPECS}
 
     def plan(self, message: str, recent_turns: Sequence[str] = ()) -> RoutePlan:
         questions = {
@@ -184,7 +198,7 @@ class DecisionPlanner:
         except (KeyError, TypeError, ValueError) as exc:
             raise PlannerUnavailable("The local model returned invalid decision scores.") from exc
 
-        selected = [name for name in SPECS if scores[name] >= self.threshold]
+        selected = [name for name in SPECS if scores[name] >= self.thresholds[name]]
         code = extract_alarm_code(message)
         if code is None and re.search(r"\b(that|same|previous) (alarm|code)\b", message, re.I):
             code = next(

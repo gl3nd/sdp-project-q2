@@ -311,6 +311,8 @@ services:
       LLM_PROVIDER: ${LLM_PROVIDER:-deterministic}
       OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-nomic-embed-text}
       OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-qwen2.5:3b-instruct}
+    volumes:
+      - ./models:/models:ro
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
@@ -331,7 +333,16 @@ services:
         }
         pull "$${OLLAMA_EMBED_MODEL}"
         if [ -z "$${ROUTING_URL}" ] && { [ "$${ROUTING_MODE}" = "workflow" ] || [ "$${ROUTING_MODE}" = "shadow" ]; }; then
-          pull "$${ROUTING_MODEL}"
+          # A planner defined by a local Modelfile (kev-planner) is built from
+          # its base model, so its pinned settings travel with it.
+          modelfile="/models/$${ROUTING_MODEL}.Modelfile"
+          if [ -f "$${modelfile}" ]; then
+            base_model="$$(sed -n 's/^FROM[[:space:]]*//p' "$${modelfile}" | head -n 1)"
+            pull "$${base_model}"
+            ollama create "$${ROUTING_MODEL}" -f "$${modelfile}"
+          else
+            pull "$${ROUTING_MODEL}"
+          fi
         fi
         if [ "$${LLM_PROVIDER}" = "ollama" ]; then
           pull "$${OLLAMA_CHAT_MODEL}"

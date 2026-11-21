@@ -1,0 +1,12 @@
+# Kev as the operation planner, with a context sized for one routing request.
+#
+# /v1/systemone takes no `options`, so a context cannot be set per request,
+# and Kev's own default is 73,728 tokens - a KV cache that dominates VRAM on a
+# shared GPU. A routing request is the operator's message, two prior turns and
+# fourteen short questions, well inside 4,096 tokens.
+#
+# Use with ROUTING_PROVIDER=decision ROUTING_MODEL=kev-planner. Check that the
+# derived model still answers /v1/systemone on the target GPU before relying
+# on it: the Kev page benchmarks only the Apple Silicon (MLX) build.
+FROM kev:4b-q4_K_M
+PARAMETER num_ctx 4096

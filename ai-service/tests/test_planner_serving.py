@@ -153,3 +153,21 @@ def test_invalid_plan_is_answered_as_clarification_not_unavailability():
     })
     assert "temporarily unavailable" not in response["message"]["content"]
     assert response["intents"] == ["clarification"]
+
+
+def test_decision_thresholds_are_per_operation(monkeypatch):
+    scores = {"get_telemetry": 0.7, "list_orders": 0.7}
+
+    def fake_post(base_url, path, payload, timeout):
+        return {"answers": {name: {"noul": scores.get(name, 0.0)} for name in payload["questions"]}}
+
+    monkeypatch.setattr(planner_module, "_post", fake_post)
+    planner = DecisionPlanner("http://ollama", "kev", 1.0, 0.8, {"get_telemetry": 0.65})
+    plan = planner.plan("Show telemetry")
+    assert [item.name for item in plan.operations] == ["get_telemetry"]
+
+
+@pytest.mark.parametrize("thresholds", [{"get_telemetry": 0.3}, {"delete_orders": 0.9}])
+def test_decision_thresholds_are_validated(thresholds):
+    with pytest.raises(ValueError):
+        DecisionPlanner("http://ollama", "kev", 1.0, 0.8, thresholds)
