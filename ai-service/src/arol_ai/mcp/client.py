@@ -5,7 +5,7 @@ from typing import Any, Protocol
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from arol_ai.service_tokens import mcp_token, service_key, tokens_required
+from arol_ai.service_tokens import mcp_token, token_auth, tokens_required
 
 MCP_PROTOCOL_VERSION = "2025-11-25"
 
@@ -48,7 +48,7 @@ class HttpMcpTransport:
         }
         if protocol_version:
             headers["MCP-Protocol-Version"] = protocol_version
-        if self.audience and (tokens_required() or service_key(self.audience)):
+        if self.audience and token_auth(self.audience):
             try:
                 headers["Authorization"] = f"Bearer {mcp_token(self.audience)}"
             except ValueError as exc:

@@ -1,5 +1,19 @@
-"""Short-lived internal JWTs. A separate key is configured for each audience."""
+"""Short-lived internal JWTs, bound to one audience each.
 
+Two signing schemes, so a deployment can migrate without a flag day:
+
+* EdDSA (preferred). Each issuer signs with its own Ed25519 private key
+  (``SERVICE_TOKEN_SIGNING_KEY``, with ``SERVICE_TOKEN_KEY_ID``). Verifiers
+  hold only public keys (``SERVICE_TOKEN_PUBLIC_KEYS``: ``{kid: {"issuer",
+  "key"}}``), so a service that can check a token cannot mint one, and a new
+  key ID rotates a key without breaking tokens already in flight.
+* HS256 (fallback). One shared secret per audience. Anything that can verify
+  can also sign. Set ``AROL_SERVICE_TOKEN_ALGORITHM=EdDSA`` to refuse it.
+
+Every value can also be given as a file: append ``_FILE`` to the name.
+"""
+
+import json
 import os
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -12,6 +26,8 @@ from time import time
 import jwt
 
 TOKEN_LIFETIME = 60
+#: Allowed clock difference between services on different hosts.
+CLOCK_SKEW_SECONDS = 5
 _principal = ContextVar("mcp_service_principal", default={})
 SERVICE_KEYS = {
     "arol-ai": "AI_SERVICE_TOKEN_KEY",
@@ -19,41 +35,109 @@ SERVICE_KEYS = {
     "doc-mcp": "DOC_MCP_TOKEN_KEY",
     "telemetry-mcp": "TELEMETRY_MCP_TOKEN_KEY",
 }
+_CLAIMS = {"require": ["iss", "aud", "sub", "iat", "exp"], "strict_aud": True}
+
+
+def _setting(name: str, *, pem: bool = False) -> str:
+    path = os.environ.get(f"{name}_FILE")
+    if path:
+        try:
+            return Path(path).read_text(encoding="utf-8").strip()
+        except OSError:
+            return ""
+    value = os.environ.get(name, "")
+    # A PEM in an env file is usually written on one line with literal \n.
+    return (value.replace("\\n", "\n") if pem else value).strip()
 
 
 def tokens_required() -> bool:
     return os.environ.get("AROL_REQUIRE_SERVICE_TOKENS") == "1"
 
 
+def eddsa_only() -> bool:
+    return os.environ.get("AROL_SERVICE_TOKEN_ALGORITHM", "").upper() == "EDDSA"
+
+
 def service_key(audience: str) -> str:
-    return os.environ.get(SERVICE_KEYS[audience], "")
+    return "" if eddsa_only() else _setting(SERVICE_KEYS[audience])
+
+
+def signing_key() -> tuple[str, str] | None:
+    key, kid = _setting("SERVICE_TOKEN_SIGNING_KEY", pem=True), _setting("SERVICE_TOKEN_KEY_ID")
+    return (key, kid) if key and kid else None
+
+
+def public_keys() -> dict[str, dict]:
+    raw = _setting("SERVICE_TOKEN_PUBLIC_KEYS")
+    if not raw:
+        return {}
+    try:
+        keys = json.loads(raw)
+    except ValueError:
+        return {}
+    return {
+        str(kid): entry for kid, entry in keys.items()
+        if isinstance(entry, dict) and isinstance(entry.get("issuer"), str)
+        and isinstance(entry.get("key"), str)
+    } if isinstance(keys, dict) else {}
+
+
+def token_auth(audience: str) -> bool:
+    """Whether calls to ``audience`` carry a service token rather than a secret."""
+    return tokens_required() or bool(service_key(audience)) or signing_key() is not None
+
+
+def verifier_ready(audience: str, issuers: tuple[str, ...]) -> bool:
+    """Whether this service can verify tokens for ``audience`` from ``issuers``."""
+    return len(service_key(audience).encode()) >= 32 or any(
+        entry["issuer"] in issuers for entry in public_keys().values()
+    )
 
 
 def issue_service_token(audience: str, subject: dict, *, issuer: str = "arol-ai") -> str:
+    now = int(time())
+    claims = {**subject, "sub": subject.get("sub") or issuer, "iss": issuer, "aud": audience,
+              "iat": now, "exp": now + TOKEN_LIFETIME}
+    signing = signing_key()
+    if signing is not None:
+        key, kid = signing
+        return jwt.encode(claims, key, algorithm="EdDSA", headers={"kid": kid})
     key = service_key(audience)
     if len(key.encode()) < 32:
-        raise ValueError("An audience-specific service token key of at least 32 bytes is required.")
-    now = int(time())
-    return jwt.encode(
-        {**subject, "sub": subject.get("sub") or issuer, "iss": issuer, "aud": audience,
-         "iat": now, "exp": now + TOKEN_LIFETIME},
-        key,
-        algorithm="HS256",
-    )
+        raise ValueError(
+            "A signing key, or an audience-specific service token key of at least 32 bytes, "
+            "is required."
+        )
+    return jwt.encode(claims, key, algorithm="HS256")
 
 
 def verify_service_token(headers, audience: str, issuers: tuple[str, ...]) -> dict | None:
     authorization = headers.get("Authorization", "")
     prefix, _, token = authorization.partition(" ")
-    key = service_key(audience)
-    if prefix.lower() != "bearer" or len(key.encode()) < 32:
+    if prefix.lower() != "bearer" or not token:
         return None
     try:
-        claims = jwt.decode(
-            token, key, audience=audience, issuer=issuers, algorithms=["HS256"],
-            options={"require": ["iss", "aud", "sub", "iat", "exp"], "strict_aud": True},
-        )
-    except jwt.PyJWTError:
+        header = jwt.get_unverified_header(token)
+        if header.get("alg") == "EdDSA":
+            entry = public_keys().get(str(header.get("kid")))
+            # A key verifies only the issuer it was registered for.
+            if entry is None or entry["issuer"] not in issuers:
+                return None
+            claims = jwt.decode(
+                token, entry["key"], audience=audience, issuer=entry["issuer"],
+                algorithms=["EdDSA"], options=_CLAIMS, leeway=CLOCK_SKEW_SECONDS,
+            )
+        elif header.get("alg") == "HS256":
+            key = service_key(audience)
+            if len(key.encode()) < 32:
+                return None
+            claims = jwt.decode(
+                token, key, audience=audience, issuer=issuers, algorithms=["HS256"],
+                options=_CLAIMS, leeway=CLOCK_SKEW_SECONDS,
+            )
+        else:
+            return None
+    except (jwt.PyJWTError, ValueError, TypeError):
         return None
     if type(claims["iat"]) is not int or type(claims["exp"]) is not int:
         return None
@@ -86,7 +170,7 @@ def mcp_token(audience: str) -> str:
 
 
 def mcp_probe_headers(audience: str) -> dict[str, str]:
-    if service_key(audience) or tokens_required():
+    if token_auth(audience):
         return {"Authorization": f"Bearer {issue_service_token(audience, {})}"}
     return {"X-Arol-Mcp-Secret": os.environ.get("MCP_SHARED_SECRET", "")}
 
@@ -122,7 +206,7 @@ def allows_company(claims: dict, company: str, domain: str) -> bool:
 
 def authenticate_mcp(handler, audience: str) -> bool:
     handler.mcp_claims = None
-    if service_key(audience) or tokens_required():
+    if tokens_required() or service_key(audience) or public_keys():
         issuers = ("arol-ai", "arol-gateway") if audience == "telemetry-mcp" else ("arol-ai",)
         handler.mcp_claims = verify_service_token(handler.headers, audience, issuers)
         return handler.mcp_claims is not None

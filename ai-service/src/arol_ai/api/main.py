@@ -48,7 +48,13 @@ from arol_ai.llm.providers import LLMProviderError, provider_readiness
 from arol_ai.observability import metrics, reset_request_id, set_request_id, timed
 from arol_ai.prompts.registry import MODEL_PROMPTS, describe_prompts, load_prompt
 from arol_ai.rag.service import manual_index_status, search_manual_index
-from arol_ai.service_tokens import mcp_scope, mcp_token, service_key, tokens_required
+from arol_ai.service_tokens import (
+    mcp_scope,
+    mcp_token,
+    token_auth,
+    tokens_required,
+    verifier_ready,
+)
 from arol_ai.sessions import (
     IdempotencyInProgress,
     SessionError,
@@ -243,7 +249,7 @@ def ready() -> dict:
         "internalAuth": {
             "status": (
                 "ready" if (
-                    len(service_key("arol-ai").encode()) >= 32
+                    verifier_ready("arol-ai", ("arol-gateway",))
                     if tokens_required() else configured_internal_secrets(settings)
                 ) else "unavailable"
             ),
@@ -1072,7 +1078,7 @@ def _mcp_readiness(endpoint: str, required_tools: set[str]) -> dict:
         settings.business_mcp_url: "business-mcp",
         settings.doc_mcp_url: "doc-mcp",
     }.get(endpoint)
-    if audience and (tokens_required() or service_key(audience)):
+    if audience and token_auth(audience):
         headers["Authorization"] = f"Bearer {mcp_token(audience)}"
     elif settings.mcp_shared_secret:
         headers["X-Arol-Mcp-Secret"] = settings.mcp_shared_secret

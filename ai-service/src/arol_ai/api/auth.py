@@ -5,7 +5,12 @@ from fastapi import HTTPException, Request
 
 from arol_ai.access import ANONYMOUS, AccessContext, check_tenancy
 from arol_ai.config import Settings
-from arol_ai.service_tokens import service_key, tokens_required, verify_service_token
+from arol_ai.service_tokens import (
+    public_keys,
+    service_key,
+    tokens_required,
+    verify_service_token,
+)
 
 
 @dataclass(frozen=True)
@@ -23,7 +28,7 @@ class InternalAuthContext:
 
 
 def require_internal_auth(request: Request, settings: Settings) -> InternalAuthContext:
-    if tokens_required() or service_key("arol-ai"):
+    if tokens_required() or service_key("arol-ai") or public_keys():
         claims = verify_service_token(request.headers, "arol-ai", ("arol-gateway",))
         if claims is None:
             raise HTTPException(status_code=401, detail="AI service internal auth failed.")

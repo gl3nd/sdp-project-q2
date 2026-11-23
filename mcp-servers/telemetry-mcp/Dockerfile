@@ -12,7 +12,7 @@ RUN addgroup --system --gid 10001 arol \
 COPY --chown=arol:arol dataset.py queries.py server.py ./
 
 COPY --from=auth --chown=arol:arol arol_ai/service_tokens.py ./arol_ai/service_tokens.py
-RUN pip install --no-cache-dir pyjwt==2.13.0
+RUN pip install --no-cache-dir pyjwt==2.13.0 cryptography==47.0.0 cffi==2.1.1 pycparser==3.12
 
 USER 10001:10001
 

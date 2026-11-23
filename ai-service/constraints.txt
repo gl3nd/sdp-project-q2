@@ -4,9 +4,11 @@ annotated-doc==0.0.4
 annotated-types==0.7.0
 anyio==4.13.0
 certifi==2026.4.22
+cffi==2.1.1
 charset-normalizer==3.4.7
 click==8.3.3
 colorama==0.4.6; platform_system == "Windows"
+cryptography==47.0.0
 distro==1.9.0
 fastapi==0.136.1
 grpcio==1.80.0
@@ -37,6 +39,7 @@ portalocker==3.2.0
 protobuf==7.34.1
 psycopg==3.3.9
 psycopg-binary==3.3.9
+pycparser==3.12
 pydantic==2.13.4
 pydantic-core==2.46.4
 pygments==2.20.0

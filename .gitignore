@@ -17,6 +17,7 @@ build/
 # Local environment
 .env
 .env.local
+.env.service-keys
 
 # Runtime logs
 *.log

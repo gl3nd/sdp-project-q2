@@ -11,7 +11,7 @@ dependencies = [
   "uvicorn[standard]>=0.30.0",
   "pydantic>=2.8.0",
   "psycopg[binary]>=3.3,<4",
-  "pyjwt>=2.13,<3",
+  "pyjwt[crypto]>=2.13,<3",
 ]
 
 [build-system]
