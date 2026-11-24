@@ -69,6 +69,9 @@ async def lifespan(_: FastAPI):
     # Warm the planner without holding up startup; /ready reports it loaded.
     threading.Thread(target=warm_planner, daemon=True).start()
     yield
+    close = getattr(session_store, "close", None)
+    if close is not None:
+        close()
 
 
 app = FastAPI(title="AROL Q2 AI Service", version="0.1.0", lifespan=lifespan)

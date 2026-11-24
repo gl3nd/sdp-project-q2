@@ -1,21 +1,42 @@
 """Transactional storage for session state and idempotency leases."""
 
+import os
 from collections.abc import Callable
 from typing import Any
 
-from psycopg import connect
 from psycopg.types.json import Jsonb
+from psycopg_pool import ConnectionPool
 
 from arol_ai.sessions import InMemorySessionStore, _idempotency_key
+
+
+def _pool(dsn: str) -> ConnectionPool:
+    # Every chat turn touches the store several times. Opening a connection per
+    # call put a TCP and TLS handshake in front of each one and let a burst of
+    # turns open as many connections as it liked.
+    return ConnectionPool(
+        dsn,
+        min_size=int(os.environ.get("SESSION_DATABASE_POOL_MIN", "1")),
+        max_size=int(os.environ.get("SESSION_DATABASE_POOL_MAX", "10")),
+        timeout=float(os.environ.get("SESSION_DATABASE_POOL_TIMEOUT", "5")),
+        kwargs={"connect_timeout": 5},
+        open=True,
+    )
 
 
 class PostgresSessionStore:
     persistence_type = "postgresql"
 
-    def __init__(self, dsn: str, *, ttl_seconds: int) -> None:
-        self.dsn = dsn
+    def __init__(
+        self,
+        dsn: str,
+        *,
+        ttl_seconds: int,
+        pool_factory: Callable[[str], Any] = _pool,
+    ) -> None:
         self.ttl_seconds = ttl_seconds
-        with connect(self.dsn, connect_timeout=5) as database:
+        self.pool = pool_factory(dsn)
+        with self.pool.connection() as database:
             database.execute("SELECT pg_advisory_xact_lock(hashtext('arol_session_schema_v1'))")
             database.execute("""
                 CREATE TABLE IF NOT EXISTS arol_session_state (
@@ -75,7 +96,7 @@ class PostgresSessionStore:
         store = InMemorySessionStore(ttl_seconds=self.ttl_seconds)
         session_key = f"session:{session_id}" if session_id else None
         lease_key = f"lease:{idempotency_key}" if idempotency_key else None
-        with connect(self.dsn, connect_timeout=5) as database:
+        with self.pool.connection() as database:
             data_key = session_key or lease_key
             if data_key:
                 database.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (data_key,))
@@ -122,3 +143,6 @@ class PostgresSessionStore:
             ON CONFLICT (key) DO UPDATE
             SET value = excluded.value, expires_at = excluded.expires_at
         """, (key, Jsonb(value), expires_at))
+
+    def close(self) -> None:
+        self.pool.close()
