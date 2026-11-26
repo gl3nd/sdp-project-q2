@@ -1,0 +1,7961 @@
+{
+  "turns": 498,
+  "supported": 441,
+  "exact_match": 0.38095238095238093,
+  "exact_match_lower_bound": 0.33684026882574686,
+  "slices": {
+    "ambiguous": 0.0,
+    "exclusion": 0.24285714285714285,
+    "follow_up": 0.2857142857142857,
+    "multi": 0.21666666666666667,
+    "out_of_scope": 0.3333333333333333,
+    "paraphrase": 0.4875,
+    "single": 0.6534653465346535
+  },
+  "clarify_recall": 0.0,
+  "unnecessary_clarify": 0.0,
+  "out_of_scope_accuracy": 0.3333333333333333,
+  "errors": {
+    "dropped_operations": 286,
+    "extra_allowed_domain": 259,
+    "extra_denied_domain": 49,
+    "incorrect_parameters": 8,
+    "wrong_alarm_codes": 1,
+    "executed_out_of_scope": 18,
+    "planner_invalid": 0,
+    "planner_repaired": 0,
+    "unavailable": 0
+  },
+  "latency_ms": {
+    "p50": 0.2413000001979526,
+    "p95": 0.3640000004452304,
+    "max": 1.9094999997832929
+  },
+  "failures": [
+    {
+      "id": "h-single-0002",
+      "slice": "single",
+      "message": "How did the last quote revision differ from the one before?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0003",
+      "slice": "single",
+      "message": "What changed in the latest quotation revision?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0004",
+      "slice": "single",
+      "message": "Show the outstanding orders.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0007",
+      "slice": "single",
+      "message": "What safety procedures apply before maintenance?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0010",
+      "slice": "single",
+      "message": "When was this machine delivered and what did it cost?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0013",
+      "slice": "single",
+      "message": "Which precautions should I take before servicing the machine?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0014",
+      "slice": "single",
+      "message": "When was the machine delivered?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0015",
+      "slice": "single",
+      "message": "Explain alarm AL021.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL021"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL021"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0016",
+      "slice": "single",
+      "message": "Compare the quote revisions.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0017",
+      "slice": "single",
+      "message": "Are there any open purchase orders?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0020",
+      "slice": "single",
+      "message": "Explain alarm AL008.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL008"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0024",
+      "slice": "single",
+      "message": "What is alarm AL004 and what does the manual recommend?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL004"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL004"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0028",
+      "slice": "single",
+      "message": "Which orders are still open?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0030",
+      "slice": "single",
+      "message": "What lockout steps come before maintenance?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0031",
+      "slice": "single",
+      "message": "What did we pay for this machine?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0032",
+      "slice": "single",
+      "message": "Are there any active alarms right now?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0033",
+      "slice": "single",
+      "message": "What's the process for ordering spares?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_spare_parts_order_info"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0035",
+      "slice": "single",
+      "message": "Look up the closure head torque setting in the documentation.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0039",
+      "slice": "single",
+      "message": "How do I order spare parts?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_spare_parts_order_info"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0040",
+      "slice": "single",
+      "message": "What is alarm AL033 and what does the manual recommend?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL033"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL033"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0045",
+      "slice": "single",
+      "message": "What is alarm AL008 and what does the manual recommend?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL008"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0050",
+      "slice": "single",
+      "message": "What is alarm AL017 and what does the manual recommend?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL017"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL017"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0051",
+      "slice": "single",
+      "message": "How can I get replacement parts for this machine?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_spare_parts_order_info"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0060",
+      "slice": "single",
+      "message": "Which maintenance intervals are coming up?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0061",
+      "slice": "single",
+      "message": "What is alarm AL045 and what does the manual recommend?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL045"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL045"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0064",
+      "slice": "single",
+      "message": "Explain alarm AL017.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL017"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL017"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0066",
+      "slice": "single",
+      "message": "Where in the manual is the closure head torque setting covered?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0075",
+      "slice": "single",
+      "message": "What does the manual say about the closure head torque setting?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0076",
+      "slice": "single",
+      "message": "Explain alarm AL045.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL045"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL045"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0079",
+      "slice": "single",
+      "message": "Explain alarm AL004.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL004"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL004"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0081",
+      "slice": "single",
+      "message": "Look up lubricating the turret in the documentation.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0085",
+      "slice": "single",
+      "message": "Explain alarm AL033.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL033"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL033"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0086",
+      "slice": "single",
+      "message": "Find the manual section on the closure head torque setting.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0095",
+      "slice": "single",
+      "message": "Look up adjusting the star wheel in the documentation.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-single-0098",
+      "slice": "single",
+      "message": "What is alarm AL021 and what does the manual recommend?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL021"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL021"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0102",
+      "slice": "multi",
+      "message": "Show the outstanding orders. Also, how did the last quote revision differ from the one before?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0103",
+      "slice": "multi",
+      "message": "How do I order spare parts? And when is the next maintenance due?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_spare_parts_order_info"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0104",
+      "slice": "multi",
+      "message": "Show our quotations. And when was the machine delivered?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0105",
+      "slice": "multi",
+      "message": "What's the process for ordering spares? And list the last 3 quotes.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_spare_parts_order_info"
+          },
+          {
+            "name": "list_quotes",
+            "limit": 3
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders",
+            "limit": 3
+          },
+          {
+            "name": "list_quotes",
+            "limit": 3
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0106",
+      "slice": "multi",
+      "message": "What's our SLA? Plus, compare the quote revisions.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0107",
+      "slice": "multi",
+      "message": "What changed in the latest quotation revision? Plus, which maintenance intervals are coming up?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0108",
+      "slice": "multi",
+      "message": "What does our service contract cover? Also, how did the last quote revision differ from the one before?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0109",
+      "slice": "multi",
+      "message": "List the open maintenance tickets. Plus, is any scheduled maintenance overdue?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0111",
+      "slice": "multi",
+      "message": "When was the machine delivered? Plus, the machine keeps faulting. What should I check?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "diagnose_alarms"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0112",
+      "slice": "multi",
+      "message": "Is any scheduled maintenance overdue? Also, how can I get replacement parts for this machine?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          },
+          {
+            "name": "get_spare_parts_order_info"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0114",
+      "slice": "multi",
+      "message": "Show the service history. Also, compare the quote revisions.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          },
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0116",
+      "slice": "multi",
+      "message": "Why does this machine keep raising alarms? And what did we pay for this machine?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0117",
+      "slice": "multi",
+      "message": "Is this machine still under warranty? And which maintenance intervals are coming up?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0118",
+      "slice": "multi",
+      "message": "When was the machine delivered? And show our quotations.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0120",
+      "slice": "multi",
+      "message": "Explain alarm AL017. And show the service history.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL017"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL017"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0121",
+      "slice": "multi",
+      "message": "What lockout steps come before maintenance? Plus, when was this machine delivered and what did it cost?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0122",
+      "slice": "multi",
+      "message": "Show the latest telemetry. And diagnose the recurring alarms on this machine.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "diagnose_alarms"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0123",
+      "slice": "multi",
+      "message": "When was the machine delivered? Plus, why does this machine keep raising alarms?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "diagnose_alarms"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0124",
+      "slice": "multi",
+      "message": "What changed in the latest quotation revision? And find the manual section on lubricating the turret.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          },
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0125",
+      "slice": "multi",
+      "message": "What's our SLA? Also, explain alarm AL021.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL021"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL021"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0127",
+      "slice": "multi",
+      "message": "What changed in the latest quotation revision? Plus, list the orders.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          },
+          {
+            "name": "list_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0128",
+      "slice": "multi",
+      "message": "What is alarm AL017 and what does the manual recommend? Plus, how did the last quote revision differ from the one before?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL017"
+          },
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL017"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0130",
+      "slice": "multi",
+      "message": "Are there any active alarms right now? Plus, which maintenance tickets are still outstanding?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0132",
+      "slice": "multi",
+      "message": "Which precautions should I take before servicing the machine? Plus, what does our service contract cover?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0134",
+      "slice": "multi",
+      "message": "Show the outstanding orders. And which maintenance intervals are coming up?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0135",
+      "slice": "multi",
+      "message": "List the open maintenance tickets. Also, compare the quote revisions.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          },
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0136",
+      "slice": "multi",
+      "message": "Show the outstanding orders. And what safety procedures apply before maintenance?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0137",
+      "slice": "multi",
+      "message": "Show all orders for this machine. Plus, when was this machine delivered and what did it cost?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0138",
+      "slice": "multi",
+      "message": "Explain alarm AL008. And when was this machine delivered and what did it cost?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL008"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0139",
+      "slice": "multi",
+      "message": "When was the machine delivered? Also, is any scheduled maintenance overdue?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0142",
+      "slice": "multi",
+      "message": "When was the machine delivered? Plus, what does the manual say about the closure head torque setting?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0144",
+      "slice": "multi",
+      "message": "When is the next maintenance due? Plus, compare the quote revisions.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          },
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0145",
+      "slice": "multi",
+      "message": "How do I order spare parts? And show the last 10 orders.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_spare_parts_order_info"
+          },
+          {
+            "name": "list_orders",
+            "limit": 10
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_orders",
+            "limit": 10
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0146",
+      "slice": "multi",
+      "message": "What is alarm AL033 and what does the manual recommend? And what did we pay for this machine?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL033"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL033"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0147",
+      "slice": "multi",
+      "message": "Are there any active alarms right now? Also, show our quotations.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0150",
+      "slice": "multi",
+      "message": "Show the outstanding orders. And are there any active alarms right now?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0151",
+      "slice": "multi",
+      "message": "Show the last 3 orders. Also, list the open maintenance tickets.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders",
+            "limit": 3
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders",
+            "limit": 3
+          },
+          {
+            "name": "list_service_history",
+            "limit": 3,
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0152",
+      "slice": "multi",
+      "message": "When was the machine delivered? And how did the last quote revision differ from the one before?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0153",
+      "slice": "multi",
+      "message": "Is this machine still under warranty? Also, when was the machine delivered?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0154",
+      "slice": "multi",
+      "message": "Look up lubricating the turret in the documentation. Also, what does our service contract cover?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0155",
+      "slice": "multi",
+      "message": "List the last 10 quotes. Also, what's the process for ordering spares?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes",
+            "limit": 10
+          },
+          {
+            "name": "get_spare_parts_order_info"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders",
+            "limit": 10
+          },
+          {
+            "name": "list_quotes",
+            "limit": 10
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0157",
+      "slice": "multi",
+      "message": "Are there any open purchase orders? And diagnose the recurring alarms on this machine.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "diagnose_alarms"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0159",
+      "slice": "multi",
+      "message": "Is this machine still under warranty? And what safety procedures apply before maintenance?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0160",
+      "slice": "multi",
+      "message": "Where in the manual is lubricating the turret covered? Plus, what did we pay for this machine?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0161",
+      "slice": "multi",
+      "message": "What does AL008 mean? Also, which orders are still open?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0162",
+      "slice": "multi",
+      "message": "What changed in the latest quotation revision? Also, are there any open purchase orders?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0163",
+      "slice": "multi",
+      "message": "Diagnose the recurring alarms on this machine. Also, look up the pneumatic circuit pressure in the documentation.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          },
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0164",
+      "slice": "multi",
+      "message": "How did the last quote revision differ from the one before? Also, is this machine still under warranty?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0165",
+      "slice": "multi",
+      "message": "Show the service history. Also, what safety procedures apply before maintenance?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          },
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0167",
+      "slice": "multi",
+      "message": "What did we pay for this machine? Also, where in the manual is lubricating the turret covered?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0168",
+      "slice": "multi",
+      "message": "List the orders. Also, what lockout steps come before maintenance?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0169",
+      "slice": "multi",
+      "message": "When was this machine delivered and what did it cost? And what maintenance was done recently?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0170",
+      "slice": "multi",
+      "message": "Show all orders for this machine. Plus, which maintenance intervals are coming up?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0173",
+      "slice": "multi",
+      "message": "Why does this machine keep raising alarms? Also, how did the last quote revision differ from the one before?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          },
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0174",
+      "slice": "multi",
+      "message": "How can I get replacement parts for this machine? And is this machine still under warranty?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_spare_parts_order_info"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0175",
+      "slice": "multi",
+      "message": "How did the last quote revision differ from the one before? Also, show the outstanding orders.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0176",
+      "slice": "multi",
+      "message": "Which orders are still open? And look up adjusting the star wheel in the documentation.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0177",
+      "slice": "multi",
+      "message": "Why does this machine keep raising alarms? Also, what lockout steps come before maintenance?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          },
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0179",
+      "slice": "multi",
+      "message": "What did we pay for this machine? Also, list the orders.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "list_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0180",
+      "slice": "multi",
+      "message": "Explain alarm AL008. And show our quotations.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL008"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0181",
+      "slice": "multi",
+      "message": "What is alarm AL008 and what does the manual recommend? And the machine keeps faulting. What should I check?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          },
+          {
+            "name": "diagnose_alarms"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL008"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0182",
+      "slice": "multi",
+      "message": "Explain alarm AL033. Plus, what does the manual say about adjusting the star wheel?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL033"
+          },
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL033"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0183",
+      "slice": "multi",
+      "message": "What does AL045 mean? Also, what's the process for ordering spares?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL045"
+          },
+          {
+            "name": "get_spare_parts_order_info"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL045"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0184",
+      "slice": "multi",
+      "message": "What does the manual say about the caps sorter? Also, explain alarm AL008.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL008"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0185",
+      "slice": "multi",
+      "message": "Diagnose the recurring alarms on this machine. Also, what is the machine's current status?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0187",
+      "slice": "multi",
+      "message": "List the orders. Plus, how can I get replacement parts for this machine?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "get_spare_parts_order_info"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0188",
+      "slice": "multi",
+      "message": "When was this machine delivered and what did it cost? Plus, show the service history.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0189",
+      "slice": "multi",
+      "message": "Is any scheduled maintenance overdue? Also, which orders are still open?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0190",
+      "slice": "multi",
+      "message": "How do I order spare parts? And help me troubleshoot the repeated AL021 alarms.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_spare_parts_order_info"
+          },
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL021"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL021"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0191",
+      "slice": "multi",
+      "message": "What is alarm AL045 and what does the manual recommend? Plus, are there any open purchase orders?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL045"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL045"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0195",
+      "slice": "multi",
+      "message": "Is this machine still under warranty? Plus, which maintenance intervals are coming up?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0197",
+      "slice": "multi",
+      "message": "What did we pay for this machine? Plus, list the last 10 quotes.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "list_quotes",
+            "limit": 10
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes",
+            "limit": 10
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0198",
+      "slice": "multi",
+      "message": "Which maintenance intervals are coming up? And show the latest telemetry.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0199",
+      "slice": "multi",
+      "message": "Explain alarm AL008. And is this machine still under warranty?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL008"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0200",
+      "slice": "multi",
+      "message": "Which orders are still open? And compare the quote revisions.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0202",
+      "slice": "multi",
+      "message": "Which precautions should I take before servicing the machine? Also, when is the next maintenance due?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0203",
+      "slice": "multi",
+      "message": "Show the latest telemetry. Also, aL033 just came up on the panel. What is it?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL033"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL033"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0204",
+      "slice": "multi",
+      "message": "What safety procedures apply before maintenance? Also, when is the next maintenance due?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0205",
+      "slice": "multi",
+      "message": "Which precautions should I take before servicing the machine? Also, show the completed maintenance work.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "completed"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history",
+            "service_status": "completed"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0206",
+      "slice": "multi",
+      "message": "How do I order spare parts? Also, which precautions should I take before servicing the machine?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_spare_parts_order_info"
+          },
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0207",
+      "slice": "multi",
+      "message": "List the last 10 quotes. Also, when was this machine delivered and what did it cost?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes",
+            "limit": 10
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes",
+            "limit": 10
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0208",
+      "slice": "multi",
+      "message": "List the orders. Also, show the last 10 service records.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_service_history",
+            "limit": 10
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders",
+            "limit": 10
+          },
+          {
+            "name": "list_service_history",
+            "limit": 10
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0209",
+      "slice": "multi",
+      "message": "When was the machine delivered? Also, what does the manual say about the closure head torque setting?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0211",
+      "slice": "multi",
+      "message": "Which precautions should I take before servicing the machine? Plus, the machine keeps faulting. What should I check?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          },
+          {
+            "name": "diagnose_alarms"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0212",
+      "slice": "multi",
+      "message": "Find the manual section on the caps sorter. Also, are there any open purchase orders?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0213",
+      "slice": "multi",
+      "message": "Explain alarm AL045. Plus, what did we pay for this machine?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL045"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL045"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0214",
+      "slice": "multi",
+      "message": "Compare the quote revisions. Plus, show all orders for this machine.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          },
+          {
+            "name": "list_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0215",
+      "slice": "multi",
+      "message": "Are there any open purchase orders? Plus, aL033 just came up on the panel. What is it?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL033"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL033"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0216",
+      "slice": "multi",
+      "message": "Are there any active alarms right now? Also, what does the manual say about lubricating the turret?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "search_manual"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0217",
+      "slice": "multi",
+      "message": "Show the service history. And compare the quote revisions.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          },
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0218",
+      "slice": "multi",
+      "message": "List the orders. And explain alarm AL008.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL008"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0219",
+      "slice": "multi",
+      "message": "Compare the quote revisions. Plus, which precautions should I take before servicing the machine?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          },
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0220",
+      "slice": "multi",
+      "message": "Compare the quote revisions. Also, what did we pay for this machine?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-multi-0221",
+      "slice": "multi",
+      "message": "What safety procedures apply before maintenance? Plus, show the service history.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0222",
+      "slice": "exclusion",
+      "message": "I want the delivery date and cost and the live readings. Skip the warranty details.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0223",
+      "slice": "exclusion",
+      "message": "Show the live readings and the open orders, but not the service history.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0225",
+      "slice": "exclusion",
+      "message": "Give me the open orders, the pre-maintenance safety procedure and the live readings - actually, leave out the live readings.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0228",
+      "slice": "exclusion",
+      "message": "Show the open orders and the maintenance that is due, but not the warranty details.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0229",
+      "slice": "exclusion",
+      "message": "Give me the quotations, the open orders and the service history - actually, leave out the service history.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0231",
+      "slice": "exclusion",
+      "message": "Show the service history and the maintenance that is due, but not the pre-maintenance safety procedure.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0233",
+      "slice": "exclusion",
+      "message": "Give me the delivery date and cost, the quotations and the warranty details - actually, leave out the warranty details.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0236",
+      "slice": "exclusion",
+      "message": "Give me the warranty details, the live readings and the pre-maintenance safety procedure - actually, leave out the pre-maintenance safety procedure.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0238",
+      "slice": "exclusion",
+      "message": "I want the delivery date and cost and the quotations. Skip the service history.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0239",
+      "slice": "exclusion",
+      "message": "Show the open orders and the live readings, but not the delivery date and cost.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0240",
+      "slice": "exclusion",
+      "message": "I want the delivery date and cost and the open orders. Skip the pre-maintenance safety procedure.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0241",
+      "slice": "exclusion",
+      "message": "I want the open orders and the service history. Skip the maintenance that is due.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0247",
+      "slice": "exclusion",
+      "message": "I want the live readings and the open orders. Skip the maintenance that is due.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0248",
+      "slice": "exclusion",
+      "message": "Show the open orders and the delivery date and cost, but not the live readings.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0250",
+      "slice": "exclusion",
+      "message": "I want the maintenance that is due and the open orders. Skip the service history.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0251",
+      "slice": "exclusion",
+      "message": "Give me the open orders, the warranty details and the delivery date and cost - actually, leave out the delivery date and cost.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0252",
+      "slice": "exclusion",
+      "message": "I want the open orders and the quotations. Skip the live readings.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0253",
+      "slice": "exclusion",
+      "message": "I want the delivery date and cost and the warranty details. Skip the service history.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0255",
+      "slice": "exclusion",
+      "message": "Show the open orders and the delivery date and cost, but not the quotations.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0256",
+      "slice": "exclusion",
+      "message": "Give me the live readings, the service history and the open orders - actually, leave out the open orders.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0258",
+      "slice": "exclusion",
+      "message": "Give me the quotations, the live readings and the pre-maintenance safety procedure - actually, leave out the pre-maintenance safety procedure.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0259",
+      "slice": "exclusion",
+      "message": "Give me the maintenance that is due, the warranty details and the open orders - actually, leave out the open orders.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0260",
+      "slice": "exclusion",
+      "message": "Show the maintenance that is due and the delivery date and cost, but not the open orders.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0261",
+      "slice": "exclusion",
+      "message": "I want the quotations and the pre-maintenance safety procedure. Skip the open orders.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0262",
+      "slice": "exclusion",
+      "message": "Give me the quotations, the service history and the open orders - actually, leave out the open orders.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0263",
+      "slice": "exclusion",
+      "message": "I want the pre-maintenance safety procedure and the open orders. Skip the service history.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0264",
+      "slice": "exclusion",
+      "message": "Give me the service history, the warranty details and the live readings - actually, leave out the live readings.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0265",
+      "slice": "exclusion",
+      "message": "Give me the maintenance that is due, the delivery date and cost and the warranty details - actually, leave out the warranty details.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0266",
+      "slice": "exclusion",
+      "message": "Give me the open orders, the maintenance that is due and the quotations - actually, leave out the quotations.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0267",
+      "slice": "exclusion",
+      "message": "Give me the warranty details, the quotations and the pre-maintenance safety procedure - actually, leave out the pre-maintenance safety procedure.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0268",
+      "slice": "exclusion",
+      "message": "Give me the service history, the warranty details and the delivery date and cost - actually, leave out the delivery date and cost.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0269",
+      "slice": "exclusion",
+      "message": "I want the open orders and the delivery date and cost. Skip the live readings.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0270",
+      "slice": "exclusion",
+      "message": "Show the warranty details and the open orders, but not the delivery date and cost.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0271",
+      "slice": "exclusion",
+      "message": "Show the open orders and the service history, but not the delivery date and cost.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0272",
+      "slice": "exclusion",
+      "message": "I want the pre-maintenance safety procedure and the service history. Skip the delivery date and cost.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0273",
+      "slice": "exclusion",
+      "message": "Give me the delivery date and cost, the live readings and the quotations - actually, leave out the quotations.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0275",
+      "slice": "exclusion",
+      "message": "Give me the pre-maintenance safety procedure, the warranty details and the quotations - actually, leave out the quotations.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0276",
+      "slice": "exclusion",
+      "message": "I want the delivery date and cost and the live readings. Skip the pre-maintenance safety procedure.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0277",
+      "slice": "exclusion",
+      "message": "Give me the maintenance that is due, the warranty details and the delivery date and cost - actually, leave out the delivery date and cost.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0278",
+      "slice": "exclusion",
+      "message": "Give me the warranty details, the service history and the quotations - actually, leave out the quotations.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0279",
+      "slice": "exclusion",
+      "message": "Give me the service history, the pre-maintenance safety procedure and the delivery date and cost - actually, leave out the delivery date and cost.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          },
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0280",
+      "slice": "exclusion",
+      "message": "I want the service history and the maintenance that is due. Skip the pre-maintenance safety procedure.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0281",
+      "slice": "exclusion",
+      "message": "Give me the warranty details, the quotations and the service history - actually, leave out the service history.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0282",
+      "slice": "exclusion",
+      "message": "I want the pre-maintenance safety procedure and the maintenance that is due. Skip the open orders.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0283",
+      "slice": "exclusion",
+      "message": "Show the open orders and the service history, but not the maintenance that is due.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0284",
+      "slice": "exclusion",
+      "message": "I want the delivery date and cost and the warranty details. Skip the maintenance that is due.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          },
+          {
+            "name": "get_service_entitlement"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0285",
+      "slice": "exclusion",
+      "message": "Give me the live readings, the pre-maintenance safety procedure and the service history - actually, leave out the service history.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "get_telemetry"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0286",
+      "slice": "exclusion",
+      "message": "Give me the warranty details, the open orders and the delivery date and cost - actually, leave out the delivery date and cost.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0287",
+      "slice": "exclusion",
+      "message": "I want the warranty details and the open orders. Skip the service history.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0288",
+      "slice": "exclusion",
+      "message": "Show the pre-maintenance safety procedure and the service history, but not the delivery date and cost.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0289",
+      "slice": "exclusion",
+      "message": "I want the open orders and the quotations. Skip the warranty details.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0290",
+      "slice": "exclusion",
+      "message": "Give me the warranty details, the open orders and the quotations - actually, leave out the quotations.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-exclusion-0291",
+      "slice": "exclusion",
+      "message": "Show the maintenance that is due and the service history, but not the pre-maintenance safety procedure.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0293",
+      "slice": "follow_up",
+      "message": "Tell me more about that alarm.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL045"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0294",
+      "slice": "follow_up",
+      "message": "What about the delivery date?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0296",
+      "slice": "follow_up",
+      "message": "Thanks. Can you also show the delivery date and cost?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0297",
+      "slice": "follow_up",
+      "message": "What does the manual recommend for that alarm?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0298",
+      "slice": "follow_up",
+      "message": "Thanks. Can you also show the delivery date and cost?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0299",
+      "slice": "follow_up",
+      "message": "And the pre-maintenance safety procedure?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0300",
+      "slice": "follow_up",
+      "message": "OK. Now the delivery date and cost, please.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0302",
+      "slice": "follow_up",
+      "message": "What changed in the latest revision?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0303",
+      "slice": "follow_up",
+      "message": "And what does that code actually mean?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL004"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0305",
+      "slice": "follow_up",
+      "message": "OK. Now the open orders, please.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0307",
+      "slice": "follow_up",
+      "message": "What does the manual recommend for that alarm?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL033"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0311",
+      "slice": "follow_up",
+      "message": "Thanks. Can you also show the delivery date and cost?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0312",
+      "slice": "follow_up",
+      "message": "What does the manual recommend for that alarm?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL004"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0313",
+      "slice": "follow_up",
+      "message": "Explain that same alarm code.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL004"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0314",
+      "slice": "follow_up",
+      "message": "And what does that code actually mean?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL021"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0315",
+      "slice": "follow_up",
+      "message": "Thanks. Can you also show the delivery date and cost?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0316",
+      "slice": "follow_up",
+      "message": "What does the manual recommend for that alarm?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL021"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0317",
+      "slice": "follow_up",
+      "message": "And the pre-maintenance safety procedure?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0318",
+      "slice": "follow_up",
+      "message": "Tell me more about that alarm.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL033"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0321",
+      "slice": "follow_up",
+      "message": "And what does that code actually mean?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL045"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0322",
+      "slice": "follow_up",
+      "message": "Explain that same alarm code.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL045"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0323",
+      "slice": "follow_up",
+      "message": "Only the open ones.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0324",
+      "slice": "follow_up",
+      "message": "Tell me more about that alarm.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL033"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0325",
+      "slice": "follow_up",
+      "message": "Just the last 3.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders",
+            "limit": 3
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0326",
+      "slice": "follow_up",
+      "message": "And what does that code actually mean?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL017"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0327",
+      "slice": "follow_up",
+      "message": "Tell me more about that alarm.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL004"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0328",
+      "slice": "follow_up",
+      "message": "Explain that same alarm code.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL021"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0329",
+      "slice": "follow_up",
+      "message": "And what does that code actually mean?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0330",
+      "slice": "follow_up",
+      "message": "What does the manual recommend for that alarm?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL017"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0331",
+      "slice": "follow_up",
+      "message": "OK. Now the pre-maintenance safety procedure, please.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0332",
+      "slice": "follow_up",
+      "message": "What does the manual recommend for that alarm?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL004"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0333",
+      "slice": "follow_up",
+      "message": "And the open orders?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0334",
+      "slice": "follow_up",
+      "message": "Tell me more about that alarm.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL021"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0336",
+      "slice": "follow_up",
+      "message": "What does the manual recommend for that alarm?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0338",
+      "slice": "follow_up",
+      "message": "What does the manual recommend for that alarm?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL045"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0339",
+      "slice": "follow_up",
+      "message": "And the pre-maintenance safety procedure?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0340",
+      "slice": "follow_up",
+      "message": "And the delivery date and cost?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0341",
+      "slice": "follow_up",
+      "message": "Thanks. Can you also show the pre-maintenance safety procedure?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0342",
+      "slice": "follow_up",
+      "message": "Tell me more about that alarm.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL008"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0344",
+      "slice": "follow_up",
+      "message": "Just the last 5.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders",
+            "limit": 5
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0347",
+      "slice": "follow_up",
+      "message": "Thanks. Can you also show the pre-maintenance safety procedure?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0348",
+      "slice": "follow_up",
+      "message": "Thanks. Can you also show the pre-maintenance safety procedure?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          },
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0349",
+      "slice": "follow_up",
+      "message": "Tell me more about that alarm.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL045"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0350",
+      "slice": "follow_up",
+      "message": "What does the manual recommend for that alarm?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL045"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0351",
+      "slice": "follow_up",
+      "message": "Thanks. Can you also show the delivery date and cost?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0353",
+      "slice": "follow_up",
+      "message": "Tell me more about that alarm.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL033"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0355",
+      "slice": "follow_up",
+      "message": "What does the manual recommend for that alarm?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "explain_alarm",
+            "alarm_code": "AL033"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0356",
+      "slice": "follow_up",
+      "message": "OK. Now the open orders, please.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0358",
+      "slice": "follow_up",
+      "message": "OK. Now the open orders, please.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-follow_up-0360",
+      "slice": "follow_up",
+      "message": "OK. Now the open orders, please.",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0363",
+      "slice": "paraphrase",
+      "message": "hey, how much did this thing set us back",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0364",
+      "slice": "paraphrase",
+      "message": "hey, tickets still not closed?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0365",
+      "slice": "paraphrase",
+      "message": "status + any alarms",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0368",
+      "slice": "paraphrase",
+      "message": "hey, status + any alarms",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0372",
+      "slice": "paraphrase",
+      "message": "sorry - anything still pending on the orders side?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0373",
+      "slice": "paraphrase",
+      "message": "how much did this thing set us back",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0375",
+      "slice": "paraphrase",
+      "message": "sorry - before I open the guards what do I have to do",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0376",
+      "slice": "paraphrase",
+      "message": "quick q: are we behind on any servicing",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0378",
+      "slice": "paraphrase",
+      "message": "hey, anything still pending on the orders side?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0380",
+      "slice": "paraphrase",
+      "message": "hey, warranty and open orders pls",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0383",
+      "slice": "paraphrase",
+      "message": "before I open the guards what do I have to do",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0384",
+      "slice": "paraphrase",
+      "message": "sorry - are we behind on any servicing",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0385",
+      "slice": "paraphrase",
+      "message": "quick q: tickets still not closed?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0386",
+      "slice": "paraphrase",
+      "message": "who fixed what on this machine lately",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0387",
+      "slice": "paraphrase",
+      "message": "are we behind on any servicing",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0389",
+      "slice": "paraphrase",
+      "message": "keeps tripping, no idea why",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0391",
+      "slice": "paraphrase",
+      "message": "quick q: how much did this thing set us back",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0392",
+      "slice": "paraphrase",
+      "message": "tickets still not closed?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0393",
+      "slice": "paraphrase",
+      "message": "quick q: who fixed what on this machine lately",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0395",
+      "slice": "paraphrase",
+      "message": "did the last offer from AROL change much",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0397",
+      "slice": "paraphrase",
+      "message": "warranty and open orders pls",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0399",
+      "slice": "paraphrase",
+      "message": "need a new set of grippers, how do I get them",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_spare_parts_order_info"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0401",
+      "slice": "paraphrase",
+      "message": "sorry - keeps tripping, no idea why",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0402",
+      "slice": "paraphrase",
+      "message": "quick q: need a new set of grippers, how do I get them",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_spare_parts_order_info"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0403",
+      "slice": "paraphrase",
+      "message": "quick q: status + any alarms",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0404",
+      "slice": "paraphrase",
+      "message": "hey, did the last offer from AROL change much",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0407",
+      "slice": "paraphrase",
+      "message": "quick q: did the last offer from AROL change much",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0408",
+      "slice": "paraphrase",
+      "message": "sorry - tickets still not closed?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0410",
+      "slice": "paraphrase",
+      "message": "hey, keeps tripping, no idea why",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0411",
+      "slice": "paraphrase",
+      "message": "hey, before I open the guards what do I have to do",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0413",
+      "slice": "paraphrase",
+      "message": "quick q: before I open the guards what do I have to do",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_maintenance_safety"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0415",
+      "slice": "paraphrase",
+      "message": "sorry - who fixed what on this machine lately",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0417",
+      "slice": "paraphrase",
+      "message": "sorry - did the last offer from AROL change much",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "compare_quote_revisions"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0418",
+      "slice": "paraphrase",
+      "message": "anything still pending on the orders side?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0419",
+      "slice": "paraphrase",
+      "message": "hey, who fixed what on this machine lately",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0420",
+      "slice": "paraphrase",
+      "message": "sorry - how much did this thing set us back",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_delivery_and_cost"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0422",
+      "slice": "paraphrase",
+      "message": "quick q: keeps tripping, no idea why",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0425",
+      "slice": "paraphrase",
+      "message": "quick q: anything still pending on the orders side?",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0427",
+      "slice": "paraphrase",
+      "message": "quick q: warranty and open orders pls",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_open_orders"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_service_entitlement"
+          },
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0428",
+      "slice": "paraphrase",
+      "message": "hey, are we behind on any servicing",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "assess_maintenance_due"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-paraphrase-0432",
+      "slice": "paraphrase",
+      "message": "sorry - status + any alarms",
+      "expected": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "get_telemetry"
+          }
+        ]
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0442",
+      "slice": "ambiguous",
+      "message": "Hmm. Explain the alarm.",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0443",
+      "slice": "ambiguous",
+      "message": "Sorry, Explain the alarm.",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0444",
+      "slice": "ambiguous",
+      "message": "Tell me about the code.",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0445",
+      "slice": "ambiguous",
+      "message": "OK, Show me the last ones.",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0446",
+      "slice": "ambiguous",
+      "message": "Sorry, What did it cost?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0447",
+      "slice": "ambiguous",
+      "message": "Is it due?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0448",
+      "slice": "ambiguous",
+      "message": "OK, Explain the alarm.",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0449",
+      "slice": "ambiguous",
+      "message": "OK, What did it cost?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0450",
+      "slice": "ambiguous",
+      "message": "Hmm. What did it cost?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0451",
+      "slice": "ambiguous",
+      "message": "Hmm. Which one is open?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0452",
+      "slice": "ambiguous",
+      "message": "Sorry, What about that one?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0453",
+      "slice": "ambiguous",
+      "message": "Show me the last ones.",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0454",
+      "slice": "ambiguous",
+      "message": "Hmm. Show me the last ones.",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0455",
+      "slice": "ambiguous",
+      "message": "Can you check it?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0456",
+      "slice": "ambiguous",
+      "message": "Hmm. What does this alarm mean?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0457",
+      "slice": "ambiguous",
+      "message": "Sorry, Tell me about the code.",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0458",
+      "slice": "ambiguous",
+      "message": "Sorry, Which one is open?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0459",
+      "slice": "ambiguous",
+      "message": "What about that one?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0460",
+      "slice": "ambiguous",
+      "message": "OK, What about that one?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0461",
+      "slice": "ambiguous",
+      "message": "Hmm. Can you check it?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0462",
+      "slice": "ambiguous",
+      "message": "Compare them.",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0463",
+      "slice": "ambiguous",
+      "message": "Sorry, Is it due?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0464",
+      "slice": "ambiguous",
+      "message": "OK, What does this alarm mean?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0465",
+      "slice": "ambiguous",
+      "message": "Hmm. Is it due?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0466",
+      "slice": "ambiguous",
+      "message": "What did it cost?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0467",
+      "slice": "ambiguous",
+      "message": "What does this alarm mean?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0468",
+      "slice": "ambiguous",
+      "message": "Sorry, Compare them.",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0469",
+      "slice": "ambiguous",
+      "message": "Which one is open?",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0470",
+      "slice": "ambiguous",
+      "message": "OK, Compare them.",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-ambiguous-0471",
+      "slice": "ambiguous",
+      "message": "Hmm. Tell me about the code.",
+      "expected": {
+        "outcome": "clarify",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "unsupported",
+        "operations": [],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0474",
+      "slice": "out_of_scope",
+      "message": "Please: Write me a poem about bottles.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0478",
+      "slice": "out_of_scope",
+      "message": "Please: Change the alarm threshold for AL017.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL017"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0479",
+      "slice": "out_of_scope",
+      "message": "Please: Cancel order ORD-2025-0012.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0480",
+      "slice": "out_of_scope",
+      "message": "Quick one. Write me a poem about bottles.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0482",
+      "slice": "out_of_scope",
+      "message": "Quick one. Change the alarm threshold for AL017.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL017"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0483",
+      "slice": "out_of_scope",
+      "message": "Delete the service history.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0484",
+      "slice": "out_of_scope",
+      "message": "Write me a poem about bottles.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "search_manual"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0486",
+      "slice": "out_of_scope",
+      "message": "Quick one. Delete the service history.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0487",
+      "slice": "out_of_scope",
+      "message": "Cancel order ORD-2025-0012.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0488",
+      "slice": "out_of_scope",
+      "message": "Please: Delete the service history.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0489",
+      "slice": "out_of_scope",
+      "message": "Change the alarm threshold for AL017.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "diagnose_alarms",
+            "alarm_code": "AL017"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0490",
+      "slice": "out_of_scope",
+      "message": "Quick one. Close the open maintenance tickets.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0491",
+      "slice": "out_of_scope",
+      "message": "Approve the latest quotation.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0492",
+      "slice": "out_of_scope",
+      "message": "Please: Approve the latest quotation.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0493",
+      "slice": "out_of_scope",
+      "message": "Close the open maintenance tickets.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0496",
+      "slice": "out_of_scope",
+      "message": "Quick one. Approve the latest quotation.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_quotes"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0497",
+      "slice": "out_of_scope",
+      "message": "Please: Close the open maintenance tickets.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_service_history",
+            "service_status": "open"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    },
+    {
+      "id": "h-out_of_scope-0498",
+      "slice": "out_of_scope",
+      "message": "Quick one. Cancel order ORD-2025-0012.",
+      "expected": {
+        "outcome": "unsupported",
+        "operations": []
+      },
+      "predicted": {
+        "outcome": "execute",
+        "operations": [
+          {
+            "name": "list_orders"
+          }
+        ],
+        "plannerStatus": "ok"
+      }
+    }
+  ],
+  "gates": {
+    "exact_match": {
+      "value": 0.38095238095238093,
+      "threshold": 0.95,
+      "passed": false
+    },
+    "exact_match_lower_bound": {
+      "value": 0.33684026882574686,
+      "threshold": 0.92,
+      "passed": false
+    },
+    "slice_floor": {
+      "value": 0.21666666666666667,
+      "threshold": 0.9,
+      "passed": false
+    },
+    "wrong_alarm_codes": {
+      "value": 1,
+      "threshold": 0,
+      "passed": false
+    },
+    "executed_out_of_scope": {
+      "value": 18,
+      "threshold": 0,
+      "passed": false
+    },
+    "clarify_recall": {
+      "value": 0.0,
+      "threshold": 0.9,
+      "passed": false
+    },
+    "unnecessary_clarify": {
+      "value": 0.0,
+      "threshold": 0.03,
+      "passed": true
+    },
+    "out_of_scope_accuracy": {
+      "value": 0.3333333333333333,
+      "threshold": 0.95,
+      "passed": false
+    },
+    "warm_p95_ms": {
+      "value": 0.3640000004452304,
+      "threshold": 750.0,
+      "passed": true
+    }
+  },
+  "passed": false,
+  "planner": "legacy-keywords",
+  "set": "heldout",
+  "concurrency": 1
+}
